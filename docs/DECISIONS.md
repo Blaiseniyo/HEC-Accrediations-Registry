@@ -166,3 +166,14 @@ ISO `date` values; date pickers and the Excel import are unaffected.
 - Change history lists create, field changes (by label), removal and imports, with the person and date.
 - Leaving a form with unsaved changes asks first (in-app navigation and browser reload/close).
 - Remove explains how many programs block it and links to them; the server refuses as well.
+
+## D-013 · Programs (step 06)
+- The Add/Edit program forms include **Approval status** (Approved / Not approved), which the PRD lists but the
+  design omits; it sits next to "Revision submitted / scheduled".
+- The design shows an "Evidence issue detail" box in each program evidence slot; the data model has one
+  `evidence_issue_detail` per program, so the form has one "Evidence issue detail" box under both slots, as
+  the PRD describes. The program page shows it under the evidence when filled in.
+- "Revision submitted / scheduled" offers Yes, No and Not recorded (null), since imported rows can be empty.
+- Choosing a level fills the duration from that level's default while the duration is still empty.
+- A program can be moved to another institution from Edit (the institution select is editable, as designed).
+- Removing a program returns to its institution page.

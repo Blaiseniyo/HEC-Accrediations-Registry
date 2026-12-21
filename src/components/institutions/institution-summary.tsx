@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { Pencil, Plus } from 'lucide-react'
+import { EvidenceSlot } from '@/components/evidence-slot'
 import { StatusPill } from '@/components/status-pill'
 import { Button } from '@/components/ui/button'
-import { VerdictPill } from '@/components/verdict'
 import { formatDate } from '@/lib/dates'
-import { type EvidenceVerdict, evidenceLabels } from '@/lib/evidence'
+import { evidenceLabels } from '@/lib/evidence'
 import { cn } from '@/lib/utils'
 import type { InstitutionDetail } from '@/server/institutions'
 import { institutionInitials, ownershipLabels } from './institutions-table'
@@ -102,21 +102,6 @@ function Figure({ label, children, muted, danger }: FigureProps) {
       >
         {children}
       </dd>
-    </div>
-  )
-}
-
-type SlotProps = { label: string; file: string | null; verdict: EvidenceVerdict | null; emptyText?: string }
-
-// File links (presigned downloads) arrive with evidence files in step 08; the name is shown until then.
-function EvidenceSlot({ label, file, verdict, emptyText = 'No file uploaded yet' }: SlotProps) {
-  return (
-    <div className="flex items-center gap-3 rounded-[10px] border px-3.5 py-3">
-      <div className="min-w-0 flex-1">
-        <div className="font-medium text-small">{label}</div>
-        <div className="truncate text-muted-foreground text-xs">{file ?? emptyText}</div>
-      </div>
-      <VerdictPill verdict={verdict} />
     </div>
   )
 }

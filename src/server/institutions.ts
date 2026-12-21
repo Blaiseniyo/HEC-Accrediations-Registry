@@ -71,7 +71,7 @@ export const getInstitution = createServerFn({ method: 'GET' })
 
     const [files, programs] = await Promise.all([
       db
-        .select({ kind: evidenceFile.kind, fileName: evidenceFile.fileName })
+        .select({ id: evidenceFile.id, kind: evidenceFile.kind, fileName: evidenceFile.fileName })
         .from(evidenceFile)
         .where(and(eq(evidenceFile.institutionId, row.id), eq(evidenceFile.isCurrent, true))),
       db
@@ -97,7 +97,7 @@ export const getInstitution = createServerFn({ method: 'GET' })
         .orderBy(asc(program.level), sql`lower(${program.name})`),
     ])
 
-    const fileFor = (kind: EvidenceKind) => files.find((f) => f.kind === kind)?.fileName ?? null
+    const fileFor = (kind: EvidenceKind) => files.find((f) => f.kind === kind) ?? null
     return {
       ...row,
       accreditationFile: fileFor('institution_accreditation'),
