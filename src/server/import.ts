@@ -10,7 +10,14 @@ import { requirePage } from '@/lib/access'
 import { type ActionResult, refuse } from '@/lib/action-result'
 import { checkRows, type ImportCheck, type ImportSettings, nameKey } from '@/lib/import/check'
 import { matchColumns, TEMPLATES } from '@/lib/import/columns'
-import { buildTemplate, IMPORT_MAX_BYTES, importFileType, readSheet, type Sheet } from '@/lib/import/workbook'
+import {
+  buildTemplate,
+  IMPORT_MAX_BYTES,
+  importFileType,
+  readSheet,
+  type Sheet,
+  SheetTooLargeError,
+} from '@/lib/import/workbook'
 import { objectSize, presignUpload, readObject } from '@/lib/storage'
 import { validated } from '@/lib/validate'
 import { importFileSchema, importRunSchema, importStartSchema } from '@/lib/validation/import'
@@ -51,7 +58,8 @@ async function loadSheet(batchId: string, fileName: string): Promise<Sheet | str
   let sheet: Sheet
   try {
     sheet = await readSheet(await readObject(key), type)
-  } catch {
+  } catch (error) {
+    if (error instanceof SheetTooLargeError) return error.message
     return 'This file could not be read. Save it again as .xlsx or .csv and retry.'
   }
   sheetCache.set(key, sheet)
