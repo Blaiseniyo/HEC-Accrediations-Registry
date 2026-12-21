@@ -30,7 +30,7 @@ pnpm db:seed
 pnpm dev                 # http://localhost:3000
 ```
 
-Check the services: `curl http://localhost:3000/api/health` should return `{"ok":true,…}`.
+Check the services: `curl http://localhost:3000/api/health` should return `{"ok":true,"database":true,"storage":true}`.
 MinIO's console is at http://localhost:9001 (user and password are `S3_ACCESS_KEY` / `S3_SECRET_KEY`).
 
 ## Scripts

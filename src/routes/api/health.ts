@@ -1,16 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { sql } from 'drizzle-orm'
 import { db } from '@/db'
-import { checkStorage } from '@/lib/storage'
+import { pingStorage } from '@/lib/storage'
 
-type Check = { ok: true } | { ok: false; error: string }
-
-async function check(run: () => Promise<unknown>): Promise<Check> {
+// Public endpoint: report only up/down. Error details stay in the server log,
+// because they can reveal hostnames, ports or credentials.
+async function isUp(name: string, run: () => Promise<unknown>): Promise<boolean> {
   try {
     await run()
-    return { ok: true }
+    return true
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message || error.name : String(error) }
+    console.error(`[health] ${name} check failed`, error)
+    return false
   }
 }
 
@@ -18,8 +19,11 @@ export const Route = createFileRoute('/api/health')({
   server: {
     handlers: {
       GET: async () => {
-        const [database, storage] = await Promise.all([check(() => db.execute(sql`select 1`)), check(checkStorage)])
-        const ok = database.ok && storage.ok
+        const [database, storage] = await Promise.all([
+          isUp('database', () => db.execute(sql`select 1`)),
+          isUp('storage', pingStorage),
+        ])
+        const ok = database && storage
         return Response.json({ ok, database, storage }, { status: ok ? 200 : 503 })
       },
     },

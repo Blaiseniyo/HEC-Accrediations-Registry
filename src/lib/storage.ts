@@ -98,6 +98,7 @@ export async function* listObjects(prefix: string) {
   } while (token)
 }
 
-export async function checkStorage(): Promise<void> {
-  await ensureBucket()
+/** Read-only reachability check for the health endpoint: never creates anything. */
+export async function pingStorage(): Promise<void> {
+  await client.send(new HeadBucketCommand({ Bucket: bucket }))
 }
