@@ -155,3 +155,14 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Project
+.tanstack/
+src/routeTree.gen.ts.bak
+# Real HEC data must never be committed (PRD §3 ground rules)
+*.xlsx
+*.xls
+*.csv
+!tests/fixtures/**
+playwright-report/
+test-results/

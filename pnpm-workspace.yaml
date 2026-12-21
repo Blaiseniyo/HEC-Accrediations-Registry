@@ -1,0 +1,8 @@
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+  "@biomejs/biome": true
+minimumReleaseAgeExclude:
+  - vite@8.4.5
+packages:
+  - .

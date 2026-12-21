@@ -1,0 +1,130 @@
+@import "@fontsource-variable/ibm-plex-sans";
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * HEC theme. Colours come from the approved design canvas (docs/design).
+ * shadcn components read the semantic variables; the extra soft/status tokens cover
+ * the status colours the design uses for badges and highlights.
+ */
+:root {
+  --radius: 0.5rem;
+
+  --background: #f6f8f9;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --primary: #016b85;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e6f1f4;
+  --primary-hover: #014f62;
+
+  --secondary: #f1f5f9;
+  --secondary-foreground: #334155;
+  --muted: #f8fafc;
+  --muted-foreground: #64748b;
+  --accent: #f2f8fa;
+  --accent-foreground: #0f172a;
+
+  --destructive: #b91c1c;
+  --destructive-soft: #fef2f2;
+  --success: #0f766e;
+  --success-soft: #ecfdf5;
+  --warning: #92400e;
+  --warning-soft: #fff7e6;
+  --brand-yellow: #fbad17;
+  --neutral: #475569;
+  --neutral-soft: #f1f5f9;
+
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #016b85;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #334155;
+  --sidebar-border: #e2e8f0;
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /*
+   * Type scale (owner-approved refinement of the design, docs/DECISIONS.md D-006).
+   * Body text is text-sm (14/20), secondary text-small (13/18), captions text-xs (12/16).
+   */
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-card-title: 0.9375rem;
+  --text-card-title--line-height: 1.375rem;
+  --text-card-title--letter-spacing: -0.005em;
+  --text-card-title--font-weight: 600;
+  --text-page-title: 1.5rem;
+  --text-page-title--line-height: 2rem;
+  --text-page-title--letter-spacing: -0.015em;
+  --text-page-title--font-weight: 600;
+  --text-stat: 1.875rem;
+  --text-stat--line-height: 2.25rem;
+  --text-stat--letter-spacing: -0.02em;
+  --text-stat--font-weight: 600;
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-brand-yellow: var(--brand-yellow);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    min-height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    /* Equal-width digits so dates and counts line up in tables and cards. */
+    font-variant-numeric: tabular-nums;
+  }
+  a {
+    color: var(--primary);
+  }
+  a:hover {
+    color: var(--primary-hover);
+  }
+}
