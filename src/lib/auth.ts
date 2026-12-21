@@ -5,7 +5,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { db } from '@/db'
 import * as schema from '@/db/schema'
 import { env } from '@/env'
-import { checkAttempt, recordSuccess } from '@/lib/sign-in-limit'
+import { checkAttempt, recordSuccess, UNKNOWN_IP } from '@/lib/sign-in-limit'
 
 const HOUR = 60 * 60
 const SESSION_HOURS = 8 // without "Keep me signed in"
@@ -92,7 +92,7 @@ const options = {
 function signInSource(ctx: { body?: unknown; request?: Request; headers?: Headers }) {
   const email = (ctx.body as { email?: unknown } | undefined)?.email
   const source = ctx.request ?? ctx.headers
-  const ip = (source && getIP(source, options)) || 'unknown'
+  const ip = (source && getIP(source, options)) || UNKNOWN_IP
   return { email: typeof email === 'string' ? email : '', ip }
 }
 
