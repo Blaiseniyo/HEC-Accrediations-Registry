@@ -1,0 +1,3118 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a5133ed9-3125-4748-ba98-cdd47404eeaf",
+  "prevIds": [
+    "8966b96a-24a1-4695-a50f-76b593d619b1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "approval_status"
+      ],
+      "writes": [
+        "s|enum|public.approval_status",
+        "n|enum|public.approval_status",
+        "e|enum|public.approval_status",
+        "n|type|public.approval_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "comment_source"
+      ],
+      "writes": [
+        "s|enum|public.comment_source",
+        "n|enum|public.comment_source",
+        "e|enum|public.comment_source",
+        "n|type|public.comment_source"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "evidence_kind"
+      ],
+      "writes": [
+        "s|enum|public.evidence_kind",
+        "n|enum|public.evidence_kind",
+        "e|enum|public.evidence_kind",
+        "n|type|public.evidence_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "evidence_verdict"
+      ],
+      "writes": [
+        "s|enum|public.evidence_verdict",
+        "n|enum|public.evidence_verdict",
+        "e|enum|public.evidence_verdict",
+        "n|type|public.evidence_verdict"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "import_mode"
+      ],
+      "writes": [
+        "s|enum|public.import_mode",
+        "n|enum|public.import_mode",
+        "e|enum|public.import_mode",
+        "n|type|public.import_mode"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "import_status"
+      ],
+      "writes": [
+        "s|enum|public.import_status",
+        "n|enum|public.import_status",
+        "e|enum|public.import_status",
+        "n|type|public.import_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "ownership"
+      ],
+      "writes": [
+        "s|enum|public.ownership",
+        "n|enum|public.ownership",
+        "e|enum|public.ownership",
+        "n|type|public.ownership"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "evidence_files"
+      ],
+      "writes": [
+        "s|tbl|public.evidence_files",
+        "n|tbl|public.evidence_files",
+        "e|tbl|public.evidence_files",
+        "n|rel|public.evidence_files",
+        "n|type|public.evidence_files",
+        "n|rel|public.evidence_files_pkey",
+        "n|rel|public.evidence_files_object_key_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.evidence_kind"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "import_batches"
+      ],
+      "writes": [
+        "s|tbl|public.import_batches",
+        "n|tbl|public.import_batches",
+        "e|tbl|public.import_batches",
+        "n|rel|public.import_batches",
+        "n|type|public.import_batches",
+        "n|rel|public.import_batches_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.import_mode",
+        "n|enum|public.import_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "institutions"
+      ],
+      "writes": [
+        "s|tbl|public.institutions",
+        "n|tbl|public.institutions",
+        "e|tbl|public.institutions",
+        "n|rel|public.institutions",
+        "n|type|public.institutions",
+        "n|rel|public.institutions_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.ownership",
+        "n|enum|public.evidence_verdict",
+        "n|enum|public.evidence_verdict"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "programs"
+      ],
+      "writes": [
+        "s|tbl|public.programs",
+        "n|tbl|public.programs",
+        "e|tbl|public.programs",
+        "n|rel|public.programs",
+        "n|type|public.programs",
+        "n|rel|public.programs_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.approval_status",
+        "n|enum|public.evidence_verdict",
+        "n|enum|public.evidence_verdict"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "program_comments"
+      ],
+      "writes": [
+        "s|tbl|public.program_comments",
+        "n|tbl|public.program_comments",
+        "e|tbl|public.program_comments",
+        "n|rel|public.program_comments",
+        "n|type|public.program_comments",
+        "n|rel|public.program_comments_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.comment_source"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "qualification_levels"
+      ],
+      "writes": [
+        "s|tbl|public.qualification_levels",
+        "n|tbl|public.qualification_levels",
+        "e|tbl|public.qualification_levels",
+        "n|rel|public.qualification_levels",
+        "n|type|public.qualification_levels",
+        "n|rel|public.qualification_levels_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "audit_log",
+        "audit_log_entity_type_entity_id_index"
+      ],
+      "writes": [
+        "s|idx|public.audit_log_entity_type_entity_id_index",
+        "n|idx|public.audit_log_entity_type_entity_id_index",
+        "e|idx|public.audit_log_entity_type_entity_id_index",
+        "n|rel|public.audit_log_entity_type_entity_id_index"
+      ],
+      "reads": [
+        "e|tbl|public.audit_log",
+        "n|sch|public",
+        "e|col|public.audit_log.entity_type",
+        "e|col|public.audit_log.entity_id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "audit_log",
+        "audit_log_entity_index"
+      ],
+      "writes": [
+        "s|idx|public.audit_log_entity_index",
+        "n|idx|public.audit_log_entity_index",
+        "e|idx|public.audit_log_entity_index",
+        "n|rel|public.audit_log_entity_index"
+      ],
+      "reads": [
+        "n|tbl|public.audit_log",
+        "n|sch|public",
+        "n|col|public.audit_log.entity_type",
+        "n|col|public.audit_log.entity_id",
+        "n|col|public.audit_log.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "evidence_files",
+        "evidence_files_program_current_unique"
+      ],
+      "writes": [
+        "s|idx|public.evidence_files_program_current_unique",
+        "n|idx|public.evidence_files_program_current_unique",
+        "e|idx|public.evidence_files_program_current_unique",
+        "n|rel|public.evidence_files_program_current_unique"
+      ],
+      "reads": [
+        "n|tbl|public.evidence_files",
+        "n|sch|public",
+        "n|col|public.evidence_files.program_id",
+        "n|col|public.evidence_files.kind"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "evidence_files",
+        "evidence_files_institution_current_unique"
+      ],
+      "writes": [
+        "s|idx|public.evidence_files_institution_current_unique",
+        "n|idx|public.evidence_files_institution_current_unique",
+        "e|idx|public.evidence_files_institution_current_unique",
+        "n|rel|public.evidence_files_institution_current_unique"
+      ],
+      "reads": [
+        "n|tbl|public.evidence_files",
+        "n|sch|public",
+        "n|col|public.evidence_files.institution_id",
+        "n|col|public.evidence_files.kind"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "institutions",
+        "institutions_name_unique"
+      ],
+      "writes": [
+        "s|idx|public.institutions_name_unique",
+        "n|idx|public.institutions_name_unique",
+        "e|idx|public.institutions_name_unique",
+        "n|rel|public.institutions_name_unique"
+      ],
+      "reads": [
+        "n|tbl|public.institutions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "institutions",
+        "institutions_acronym_unique"
+      ],
+      "writes": [
+        "s|idx|public.institutions_acronym_unique",
+        "n|idx|public.institutions_acronym_unique",
+        "e|idx|public.institutions_acronym_unique",
+        "n|rel|public.institutions_acronym_unique"
+      ],
+      "reads": [
+        "n|tbl|public.institutions",
+        "n|sch|public",
+        "n|col|public.institutions.acronym"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "institutions",
+        "institutions_next_review_date_index"
+      ],
+      "writes": [
+        "s|idx|public.institutions_next_review_date_index",
+        "n|idx|public.institutions_next_review_date_index",
+        "e|idx|public.institutions_next_review_date_index",
+        "n|rel|public.institutions_next_review_date_index"
+      ],
+      "reads": [
+        "n|tbl|public.institutions",
+        "n|sch|public",
+        "n|col|public.institutions.next_review_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "institutions",
+        "institutions_ownership_index"
+      ],
+      "writes": [
+        "s|idx|public.institutions_ownership_index",
+        "n|idx|public.institutions_ownership_index",
+        "e|idx|public.institutions_ownership_index",
+        "n|rel|public.institutions_ownership_index"
+      ],
+      "reads": [
+        "n|tbl|public.institutions",
+        "n|sch|public",
+        "n|col|public.institutions.ownership"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "institutions",
+        "institutions_name_trgm_index"
+      ],
+      "writes": [
+        "s|idx|public.institutions_name_trgm_index",
+        "n|idx|public.institutions_name_trgm_index",
+        "e|idx|public.institutions_name_trgm_index",
+        "n|rel|public.institutions_name_trgm_index"
+      ],
+      "reads": [
+        "n|tbl|public.institutions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "programs",
+        "programs_name_level_unique"
+      ],
+      "writes": [
+        "s|idx|public.programs_name_level_unique",
+        "n|idx|public.programs_name_level_unique",
+        "e|idx|public.programs_name_level_unique",
+        "n|rel|public.programs_name_level_unique"
+      ],
+      "reads": [
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|col|public.programs.institution_id",
+        "n|col|public.programs.level"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "programs",
+        "programs_institution_id_index"
+      ],
+      "writes": [
+        "s|idx|public.programs_institution_id_index",
+        "n|idx|public.programs_institution_id_index",
+        "e|idx|public.programs_institution_id_index",
+        "n|rel|public.programs_institution_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|col|public.programs.institution_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "programs",
+        "programs_next_review_date_index"
+      ],
+      "writes": [
+        "s|idx|public.programs_next_review_date_index",
+        "n|idx|public.programs_next_review_date_index",
+        "e|idx|public.programs_next_review_date_index",
+        "n|rel|public.programs_next_review_date_index"
+      ],
+      "reads": [
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|col|public.programs.next_review_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "programs",
+        "programs_level_index"
+      ],
+      "writes": [
+        "s|idx|public.programs_level_index",
+        "n|idx|public.programs_level_index",
+        "e|idx|public.programs_level_index",
+        "n|rel|public.programs_level_index"
+      ],
+      "reads": [
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|col|public.programs.level"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "programs",
+        "programs_approval_status_index"
+      ],
+      "writes": [
+        "s|idx|public.programs_approval_status_index",
+        "n|idx|public.programs_approval_status_index",
+        "e|idx|public.programs_approval_status_index",
+        "n|rel|public.programs_approval_status_index"
+      ],
+      "reads": [
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|col|public.programs.approval_status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "programs",
+        "programs_name_trgm_index"
+      ],
+      "writes": [
+        "s|idx|public.programs_name_trgm_index",
+        "n|idx|public.programs_name_trgm_index",
+        "e|idx|public.programs_name_trgm_index",
+        "n|rel|public.programs_name_trgm_index"
+      ],
+      "reads": [
+        "n|tbl|public.programs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "program_comments",
+        "program_comments_program_created_index"
+      ],
+      "writes": [
+        "s|idx|public.program_comments_program_created_index",
+        "n|idx|public.program_comments_program_created_index",
+        "e|idx|public.program_comments_program_created_index",
+        "n|rel|public.program_comments_program_created_index"
+      ],
+      "reads": [
+        "n|tbl|public.program_comments",
+        "n|sch|public",
+        "n|col|public.program_comments.program_id",
+        "n|col|public.program_comments.created_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "evidence_files"
+      ],
+      "writes": [
+        "s|fk|public.evidence_files.evidence_files_institution_id_institutions_id_fkey",
+        "n|fk|public.evidence_files.evidence_files_institution_id_institutions_id_fkey",
+        "e|fk|public.evidence_files.evidence_files_institution_id_institutions_id_fkey",
+        "n|con|public.evidence_files.evidence_files_institution_id_institutions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.evidence_files",
+        "n|sch|public",
+        "n|tbl|public.institutions",
+        "n|sch|public",
+        "n|col|public.evidence_files.institution_id",
+        "n|col|public.institutions.id",
+        "e|uniqueness|public.institutions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "evidence_files"
+      ],
+      "writes": [
+        "s|fk|public.evidence_files.evidence_files_program_id_programs_id_fkey",
+        "n|fk|public.evidence_files.evidence_files_program_id_programs_id_fkey",
+        "e|fk|public.evidence_files.evidence_files_program_id_programs_id_fkey",
+        "n|con|public.evidence_files.evidence_files_program_id_programs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.evidence_files",
+        "n|sch|public",
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|col|public.evidence_files.program_id",
+        "n|col|public.programs.id",
+        "e|uniqueness|public.programs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "evidence_files"
+      ],
+      "writes": [
+        "s|fk|public.evidence_files.evidence_files_uploaded_by_user_id_fkey",
+        "n|fk|public.evidence_files.evidence_files_uploaded_by_user_id_fkey",
+        "e|fk|public.evidence_files.evidence_files_uploaded_by_user_id_fkey",
+        "n|con|public.evidence_files.evidence_files_uploaded_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.evidence_files",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.evidence_files.uploaded_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "import_batches"
+      ],
+      "writes": [
+        "s|fk|public.import_batches.import_batches_created_by_user_id_fkey",
+        "n|fk|public.import_batches.import_batches_created_by_user_id_fkey",
+        "e|fk|public.import_batches.import_batches_created_by_user_id_fkey",
+        "n|con|public.import_batches.import_batches_created_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.import_batches",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.import_batches.created_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "institutions"
+      ],
+      "writes": [
+        "s|fk|public.institutions.institutions_import_batch_id_import_batches_id_fkey",
+        "n|fk|public.institutions.institutions_import_batch_id_import_batches_id_fkey",
+        "e|fk|public.institutions.institutions_import_batch_id_import_batches_id_fkey",
+        "n|con|public.institutions.institutions_import_batch_id_import_batches_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.institutions",
+        "n|sch|public",
+        "n|tbl|public.import_batches",
+        "n|sch|public",
+        "n|col|public.institutions.import_batch_id",
+        "n|col|public.import_batches.id",
+        "e|uniqueness|public.import_batches.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "institutions"
+      ],
+      "writes": [
+        "s|fk|public.institutions.institutions_created_by_user_id_fkey",
+        "n|fk|public.institutions.institutions_created_by_user_id_fkey",
+        "e|fk|public.institutions.institutions_created_by_user_id_fkey",
+        "n|con|public.institutions.institutions_created_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.institutions",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.institutions.created_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "institutions"
+      ],
+      "writes": [
+        "s|fk|public.institutions.institutions_updated_by_user_id_fkey",
+        "n|fk|public.institutions.institutions_updated_by_user_id_fkey",
+        "e|fk|public.institutions.institutions_updated_by_user_id_fkey",
+        "n|con|public.institutions.institutions_updated_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.institutions",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.institutions.updated_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "programs"
+      ],
+      "writes": [
+        "s|fk|public.programs.programs_institution_id_institutions_id_fkey",
+        "n|fk|public.programs.programs_institution_id_institutions_id_fkey",
+        "e|fk|public.programs.programs_institution_id_institutions_id_fkey",
+        "n|con|public.programs.programs_institution_id_institutions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|tbl|public.institutions",
+        "n|sch|public",
+        "n|col|public.programs.institution_id",
+        "n|col|public.institutions.id",
+        "e|uniqueness|public.institutions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "programs"
+      ],
+      "writes": [
+        "s|fk|public.programs.programs_level_qualification_levels_level_fkey",
+        "n|fk|public.programs.programs_level_qualification_levels_level_fkey",
+        "e|fk|public.programs.programs_level_qualification_levels_level_fkey",
+        "n|con|public.programs.programs_level_qualification_levels_level_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|tbl|public.qualification_levels",
+        "n|sch|public",
+        "n|col|public.programs.level",
+        "n|col|public.qualification_levels.level",
+        "e|uniqueness|public.qualification_levels.level"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "programs"
+      ],
+      "writes": [
+        "s|fk|public.programs.programs_import_batch_id_import_batches_id_fkey",
+        "n|fk|public.programs.programs_import_batch_id_import_batches_id_fkey",
+        "e|fk|public.programs.programs_import_batch_id_import_batches_id_fkey",
+        "n|con|public.programs.programs_import_batch_id_import_batches_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|tbl|public.import_batches",
+        "n|sch|public",
+        "n|col|public.programs.import_batch_id",
+        "n|col|public.import_batches.id",
+        "e|uniqueness|public.import_batches.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "programs"
+      ],
+      "writes": [
+        "s|fk|public.programs.programs_created_by_user_id_fkey",
+        "n|fk|public.programs.programs_created_by_user_id_fkey",
+        "e|fk|public.programs.programs_created_by_user_id_fkey",
+        "n|con|public.programs.programs_created_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.programs.created_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "programs"
+      ],
+      "writes": [
+        "s|fk|public.programs.programs_updated_by_user_id_fkey",
+        "n|fk|public.programs.programs_updated_by_user_id_fkey",
+        "e|fk|public.programs.programs_updated_by_user_id_fkey",
+        "n|con|public.programs.programs_updated_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.programs.updated_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "program_comments"
+      ],
+      "writes": [
+        "s|fk|public.program_comments.program_comments_program_id_programs_id_fkey",
+        "n|fk|public.program_comments.program_comments_program_id_programs_id_fkey",
+        "e|fk|public.program_comments.program_comments_program_id_programs_id_fkey",
+        "n|con|public.program_comments.program_comments_program_id_programs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.program_comments",
+        "n|sch|public",
+        "n|tbl|public.programs",
+        "n|sch|public",
+        "n|col|public.program_comments.program_id",
+        "n|col|public.programs.id",
+        "e|uniqueness|public.programs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "program_comments"
+      ],
+      "writes": [
+        "s|fk|public.program_comments.program_comments_author_id_user_id_fkey",
+        "n|fk|public.program_comments.program_comments_author_id_user_id_fkey",
+        "e|fk|public.program_comments.program_comments_author_id_user_id_fkey",
+        "n|con|public.program_comments.program_comments_author_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.program_comments",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.program_comments.author_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "evidence_files",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "import_batches",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "institutions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "programs",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "program_comments",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "qualification_levels",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "approval_status",
+        "values": [
+          "approved",
+          "not_approved"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "comment_source",
+        "values": [
+          "user",
+          "import"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "evidence_kind",
+        "values": [
+          "institution_accreditation",
+          "institution_last_review",
+          "program_evidence_1",
+          "program_evidence_2"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "evidence_verdict",
+        "values": [
+          "yes",
+          "no",
+          "not_provided"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "import_mode",
+        "values": [
+          "institutions_only",
+          "institutions_and_programs"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "import_status",
+        "values": [
+          "validated",
+          "committed",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ownership",
+        "values": [
+          "public",
+          "private"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "institution_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "program_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "kind",
+        "type": "evidence_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "object_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "file_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "mime_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "size_bytes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "sha256",
+        "type": "char(64)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "is_current",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "uploaded_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "uploaded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "import_batches",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "import_batches",
+        "name": "file_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "import_batches",
+        "name": "object_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "import_batches",
+        "name": "mode",
+        "type": "import_mode",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "import_batches",
+        "name": "status",
+        "type": "import_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "import_batches",
+        "name": "summary",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "import_batches",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "import_batches",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "import_batches",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "acronym",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "ownership",
+        "type": "ownership",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "main_campus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "accreditation_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "last_review_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "next_review_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": {
+          "as": "(coalesce(last_review_date, accreditation_date) + make_interval(years => 7))::date",
+          "type": "stored"
+        },
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "accreditation_evidence",
+        "type": "evidence_verdict",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "last_review_evidence",
+        "type": "evidence_verdict",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "import_batch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "institution_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "level",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "duration_years",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "first_accreditation_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "last_revision_approval_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "next_review_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": {
+          "as": "(coalesce(last_revision_approval_date, first_accreditation_date) + make_interval(years => duration_years + 2))::date",
+          "type": "stored"
+        },
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "approval_status",
+        "type": "approval_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'approved'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "revision_submitted",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "evidence_1_correct",
+        "type": "evidence_verdict",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "evidence_2_correct",
+        "type": "evidence_verdict",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "evidence_issue_detail",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "import_batch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "program_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "author_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "source",
+        "type": "comment_source",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "body",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "qualification_levels",
+        "name": "level",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "qualification_levels",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "qualification_levels",
+        "name": "default_duration_years",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "qualification_levels",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "qualification_levels",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "audit_log",
+        "name": "audit_log_entity_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "entity_type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "entity_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_program_current_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "program_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"is_current\"",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_institution_current_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "institution_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"is_current\"",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_name_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lower(\"name\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_acronym_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "acronym",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"acronym\" is not null and \"deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_next_review_date_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "next_review_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_ownership_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "ownership",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_name_trgm_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "\"name\" gin_trgm_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_name_level_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "institution_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "lower(\"name\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "level",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_institution_id_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "institution_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_next_review_date_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "next_review_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_level_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "level",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_approval_status_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "approval_status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_name_trgm_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "\"name\" gin_trgm_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "program_comments_program_created_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "program_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_institution_id_institutions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "institution_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "institutions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_program_id_programs_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "program_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "programs",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_uploaded_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "uploaded_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "import_batches",
+        "name": "import_batches_created_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_import_batch_id_import_batches_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "import_batch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "import_batches",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_created_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_updated_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "updated_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_institution_id_institutions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "institution_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "institutions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_level_qualification_levels_level_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "level"
+        ],
+        "schemaTo": "public",
+        "tableTo": "qualification_levels",
+        "columnsTo": [
+          "level"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_import_batch_id_import_batches_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "import_batch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "import_batches",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_created_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_updated_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "updated_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "program_comments_program_id_programs_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "program_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "programs",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "program_comments_author_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "author_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "import_batches",
+        "name": "import_batches_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "program_comments_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "qualification_levels",
+        "name": "qualification_levels_pkey",
+        "columns": [
+          "level"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_object_key_key",
+        "nameExplicit": false,
+        "columns": [
+          "object_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_one_owner",
+        "value": "num_nonnulls(\"institution_id\", \"program_id\") = 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_kind_matches_owner",
+        "value": "(\"kind\" in ('institution_accreditation', 'institution_last_review')) = (\"institution_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_pdf_only",
+        "value": "\"mime_type\" = 'application/pdf'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_size",
+        "value": "\"size_bytes\" > 0 and \"size_bytes\" <= 20971520",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "evidence_files",
+        "name": "evidence_files_file_name_length",
+        "value": "char_length(\"file_name\") between 1 and 255",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_name_length",
+        "value": "char_length(\"name\") between 3 and 200",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_acronym_format",
+        "value": "\"acronym\" ~ '^[A-Z0-9&-]+$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_main_campus_length",
+        "value": "char_length(\"main_campus\") <= 120",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "institutions",
+        "name": "institutions_review_after_accreditation",
+        "value": "\"last_review_date\" >= \"accreditation_date\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_name_length",
+        "value": "char_length(\"name\") between 3 and 300",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_duration_range",
+        "value": "\"duration_years\" between 1 and 10",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_revision_after_accreditation",
+        "value": "\"last_revision_approval_date\" >= \"first_accreditation_date\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "programs",
+        "name": "programs_issue_detail_length",
+        "value": "char_length(\"evidence_issue_detail\") <= 1000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "program_comments",
+        "name": "program_comments_body_length",
+        "value": "char_length(btrim(\"body\")) between 1 and 2000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "qualification_levels",
+        "name": "qualification_levels_level_range",
+        "value": "\"level\" between 6 and 10",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "qualification_levels",
+        "name": "qualification_levels_duration_range",
+        "value": "\"default_duration_years\" between 1 and 10",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"audit_log_entity_type_entity_id_index\"]"
+    }
+  ]
+}
