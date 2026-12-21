@@ -203,3 +203,28 @@ ISO `date` values; date pickers and the Excel import are unaffected.
 - Download links ask for a 5-minute URL only when clicked, so links on an open page never go stale.
 - `pnpm storage:cleanup [--dry-run]` deletes stored objects older than 24 hours that no evidence record
   points to (abandoned uploads). Recorded files, current or replaced, are never deleted.
+
+## D-016 · Import data (step 09)
+- **Ownership for new institutions.** `institutions.ownership` is required, but the HEC spreadsheet has no
+  Ownership column. When the file has no Ownership column and holds institutions not yet in the registry,
+  the Match columns step shows an **Ownership** card (Public / Private) next to Program duration; until one is
+  chosen, Check rows reports an error for each new institution. Existing institutions keep their ownership.
+  This card is not in the approved design; it is the smallest addition that lets the real file import.
+- **Templates.** "Programs template" has the HEC spreadsheet's own headers (without the calculated columns);
+  "Institutions template" has Name, Acronym, Ownership, Main campus, accreditation date and last review date.
+  Extra columns (Acronym, Ownership, Main campus, Last institutional review date, Program duration) are
+  matched when present; a duration column overrides the per-level default.
+- **Flow.** The file is uploaded straight to storage (`imports/<batch id>/original.xlsx|csv`, presigned 5-minute
+  PUT, ≤ 10 MB); every later step re-reads it on the server (a small in-memory cache avoids re-parsing while
+  columns are matched). Only the first sheet is read; the header row is the first row with two or more cells.
+- **Check rows** reuses the form schemas for names and acronyms. Errors: unknown level, unreadable or future
+  date, unknown verdict or Yes/No, missing program name, program row before any institution, the same program
+  and level twice, revision before first accreditation, new institution without accreditation date or
+  ownership. Warnings: evidence answered No, program with no dates, conflicting institution details.
+- **Commit** runs in one transaction: institutions upserted by `lower(name)`, programs by
+  `(institution, lower(name), level)`, only fields whose column is in the file. Imported comments are not
+  added twice when the same file is imported again. Audit entries use action `import` and the file name, so the
+  history shows "Imported from <file>". A database refusal (e.g. an acronym already used by another
+  institution) rolls everything back, records the batch as failed and says "Nothing was imported."
+- The `validated` batch status is not used: batches are recorded when imported (committed) or failed.
+- "Past imports" (last 20) is shown to everyone who can view Import data; the wizard needs edit.
