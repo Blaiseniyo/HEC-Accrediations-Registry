@@ -1,10 +1,13 @@
 import type { Tx } from '@/db'
 import { type AuditChanges, auditLog } from '@/db/schema'
 
+export type AuditEntityType = 'institution' | 'program' | 'user' | 'evidence' | 'comment'
+export type AuditAction = 'create' | 'update' | 'delete' | 'import'
+
 type AuditEntry = {
-  entityType: 'institution' | 'program' | 'user' | 'evidence' | 'comment'
+  entityType: AuditEntityType
   entityId: string
-  action: 'create' | 'update' | 'delete' | 'import'
+  action: AuditAction
   changes?: AuditChanges
   actorId: string
 }
@@ -21,5 +24,13 @@ export function diff<T extends Record<string, unknown>>(before: T, after: T): Au
     if (JSON.stringify(before[key]) !== JSON.stringify(after[key]))
       changes[key] = { from: before[key] ?? null, to: after[key] ?? null }
   }
+  return changes
+}
+
+/** Audit changes for a new record: every filled-in field, from nothing. */
+export function created(record: Record<string, unknown>): AuditChanges {
+  const changes: AuditChanges = {}
+  for (const [key, value] of Object.entries(record))
+    if (value !== null && value !== undefined) changes[key] = { from: null, to: value }
   return changes
 }

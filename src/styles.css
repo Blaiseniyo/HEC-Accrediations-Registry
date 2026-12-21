@@ -23,6 +23,7 @@
   --primary: #016b85;
   --primary-foreground: #ffffff;
   --primary-soft: #e6f1f4;
+  --primary-border: #9cc5cf;
   --primary-hover: #014f62;
 
   --secondary: #f1f5f9;
@@ -87,6 +88,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-border: var(--primary-border);
   --color-primary-hover: var(--primary-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);

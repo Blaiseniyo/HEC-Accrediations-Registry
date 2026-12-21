@@ -13,6 +13,9 @@ export const relations = defineRelations(schema, (r) => ({
   account: {
     user: r.one.user({ from: r.account.userId, to: r.user.id }),
   },
+  auditLog: {
+    actor: r.one.user({ from: r.auditLog.actorId, to: r.user.id }),
+  },
   qualificationLevel: {
     programs: r.many.program(),
   },

@@ -156,3 +156,13 @@ ISO `date` values; date pickers and the Excel import are unaffected.
 - Users without programs view see the institution's counts but not its program rows.
 - Placeholder pages (with the right permission checks) stand in for Add/Edit institution, Add/Edit program,
   Program details and Import until their steps. A shared 404 page was added.
+
+## D-012 · Institutions add, edit, remove (step 05)
+- The design's institution evidence slots each have an "Evidence issue detail" box, but the PRD data model has
+  no such column for institutions (only programs have `evidence_issue_detail`). The boxes are left out.
+- Fields are checked on blur and on submit with the shared Zod schema; the form sends the raw values and the
+  server parses them with the same schema. Invalid data sent directly answers 400 with the first problem.
+- Duplicate names and acronyms are caught by the database's unique indexes and shown as field errors.
+- Change history lists create, field changes (by label), removal and imports, with the person and date.
+- Leaving a form with unsaved changes asks first (in-app navigation and browser reload/close).
+- Remove explains how many programs block it and links to them; the server refuses as well.

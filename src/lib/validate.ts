@@ -10,6 +10,8 @@ export function validated<T extends z.ZodType>(schema: T) {
     const result = schema.safeParse(data)
     if (result.success) return result.data
     setResponseStatus(400)
-    throw new Error(result.error.message)
+    const issue = result.error.issues[0]
+    const field = issue?.path.join('.')
+    throw new Error(`The data sent was not valid${field ? ` (${field})` : ''}: ${issue?.message ?? 'unknown problem'}`)
   }
 }
