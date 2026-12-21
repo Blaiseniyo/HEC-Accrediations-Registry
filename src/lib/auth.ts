@@ -5,7 +5,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { db } from '@/db'
 import * as schema from '@/db/schema'
 import { env } from '@/env'
-import { attemptKey, clearFailures, minutesUntilAllowed, recordFailure } from '@/lib/sign-in-limit'
+import { attemptKeys, clearFailures, reserveAttempt } from '@/lib/sign-in-limit'
 
 const HOUR = 60 * 60
 const SESSION_HOURS = 8 // without "Keep me signed in"
@@ -44,7 +44,9 @@ const options = {
 
   advanced: {
     database: { generateId: 'uuid' },
-    ipAddress: { ipAddressHeaders: ['x-forwarded-for', 'x-real-ip'] },
+    // X-Forwarded-For can be written by the client. Only trust X-Real-IP, which the reverse
+    // proxy must overwrite with the connecting address (see README, Deployment).
+    ipAddress: { ipAddressHeaders: ['x-real-ip'] },
   },
 
   databaseHooks: {
@@ -67,7 +69,8 @@ const options = {
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== SIGN_IN_PATH) return
-      const minutes = await minutesUntilAllowed(signInKey(ctx))
+      const waits = await Promise.all(signInKeys(ctx).map(({ key, max }) => reserveAttempt(key, max)))
+      const minutes = Math.max(...waits)
       if (minutes > 0) {
         throw new APIError('TOO_MANY_REQUESTS', {
           message: `Too many failed sign-in attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`,
@@ -76,21 +79,19 @@ const options = {
     }),
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== SIGN_IN_PATH) return
-      const returned = ctx.context.returned
-      const key = signInKey(ctx)
-      if (!isAPIError(returned)) await clearFailures(key)
-      else if (returned.status === 'UNAUTHORIZED') await recordFailure(key)
+      // Every attempt was counted in the before hook; only a successful one is forgiven.
+      if (!isAPIError(ctx.context.returned)) await Promise.all(signInKeys(ctx).map(({ key }) => clearFailures(key)))
     }),
   },
 
   plugins: [tanstackStartCookies()], // must stay last: it writes Better Auth's cookies onto the response
 } satisfies BetterAuthOptions
 
-function signInKey(ctx: { body?: unknown; request?: Request; headers?: Headers }): string {
+function signInKeys(ctx: { body?: unknown; request?: Request; headers?: Headers }) {
   const email = (ctx.body as { email?: unknown } | undefined)?.email
   const source = ctx.request ?? ctx.headers
   const ip = (source && getIP(source, options)) || 'unknown'
-  return attemptKey(typeof email === 'string' ? email : '', ip)
+  return attemptKeys(typeof email === 'string' ? email : '', ip)
 }
 
 export const auth = betterAuth(options)

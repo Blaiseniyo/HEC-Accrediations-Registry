@@ -49,11 +49,17 @@ through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the
   hook shortens them to the PRD's **8 hours**; "Keep me signed in" keeps the 30-day session, which slides
   forward once a day while in use. No session cookie cache, so a revoked or disabled user is out on the
   next request.
-- **Rate limit.** Better Auth's built-in limiter counts requests per IP and path, not failures per account.
-  `src/lib/sign-in-limit.ts` counts **failed** attempts per email + IP in the `sign_in_attempt` table (one
-  atomic upsert per failure, so parallel requests cannot slip through). The 6th attempt within 15 minutes of
-  the first failure is refused with "Too many failed sign-in attempts. Try again in N minutes."; a successful
-  sign-in clears the counter.
+- **Rate limit.** Better Auth's built-in limiter counts requests per IP and path, not attempts per account.
+  `src/lib/sign-in-limit.ts` counts attempts in the `sign_in_attempt` table: 5 per email + IP and, so that
+  rotating addresses does not help, 20 per email from any IP, both within 15 minutes of the first. Each
+  attempt is reserved with one atomic upsert **before** the password is checked, so parallel requests cannot
+  slip past the limit; a successful sign-in clears both counters. A blocked attempt gets "Too many failed
+  sign-in attempts. Try again in N minutes." Trade-off: someone who knows a staff email can lock that account
+  out for 15 minutes; acceptable for an internal tool, and admins can see it in the table.
+- **Client IP** is read only from `X-Real-IP`. `X-Forwarded-For` can be written by the client, so it is
+  ignored. In production the reverse proxy must overwrite `X-Real-IP` with the connecting address (README).
+- **Post-sign-in redirect** is parsed with `new URL()` the way a browser does and must stay on our origin,
+  so tricks such as `/\t/evil.example` (browsers drop the tab) fall back to `/`.
 - **Messages.** Unknown email and wrong password both show "Email or password is incorrect." A disabled
   user with the right password sees "Your account is disabled. Contact the ICT unit." (they already proved
   the password, so this reveals nothing).

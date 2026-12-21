@@ -7,9 +7,19 @@ export const signInSchema = z.object({
 })
 export type SignInInput = z.infer<typeof signInSchema>
 
-/** Only same-site paths are allowed as a post-sign-in destination (prevents open redirects). */
+const PLACEHOLDER_ORIGIN = 'http://registry.invalid'
+
+/**
+ * Only same-site paths are allowed as a post-sign-in destination (prevents open redirects).
+ * The target is parsed the way a browser would (which, for example, drops tabs and newlines,
+ * so "/\t/evil.example" means "//evil.example"), and must stay on our origin.
+ */
 export function safeRedirect(target: unknown): string {
-  return typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') && !target.startsWith('/\\')
-    ? target
-    : '/'
+  if (typeof target !== 'string' || !target.startsWith('/')) return '/'
+  try {
+    const url = new URL(target, PLACEHOLDER_ORIGIN)
+    return url.origin === PLACEHOLDER_ORIGIN ? `${url.pathname}${url.search}${url.hash}` : '/'
+  } catch {
+    return '/'
+  }
 }
