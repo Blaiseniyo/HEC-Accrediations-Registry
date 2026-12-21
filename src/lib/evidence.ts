@@ -43,6 +43,14 @@ const keySegments: Record<EvidenceKind, string> = {
   program_evidence_2: 'programs/{id}/evidence_2',
 }
 
+/**
+ * Where the browser uploads a file before it is checked. The checked file is then copied to its final key,
+ * which no browser ever gets an upload URL for, so it cannot be swapped after the check.
+ */
+export function pendingEvidenceKey(fileId: string): string {
+  return `pending/${fileId}.pdf`
+}
+
 /** Storage key built from ids only, never from the uploaded file's name (PRD §8). */
 export function evidenceObjectKey(kind: EvidenceKind, ownerId: string, fileId: string): string {
   return `${keySegments[kind].replace('{id}', ownerId)}/${fileId}.pdf`

@@ -193,6 +193,9 @@ ISO `date` values; date pickers and the Excel import are unaffected.
   PUT whose signature fixes the content type and length; the browser sends the file straight to storage; the
   server then reads the stored bytes, checks the `%PDF-` signature, stores the SHA-256 and records the file.
   A file that fails the check is deleted at once. Keys are built from ids only.
+- The browser uploads to `pending/<file id>.pdf`. After the check the server writes the exact bytes it checked
+  to the final key (which no browser ever gets an upload URL for) and deletes the pending copy, so a file
+  cannot be swapped after it was checked (security review finding).
 - The bucket gets a CORS rule for the app's own origin (`BETTER_AUTH_URL`), set with the standard S3 API in
   `ensureBucket`. In production `S3_ENDPOINT` must be reachable from staff browsers (see README).
 - Replacing a file keeps the old one (`is_current = false`) in the table and in storage. The change is logged

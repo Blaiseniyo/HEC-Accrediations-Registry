@@ -13,7 +13,7 @@ const rows = await db.select({ key: evidenceFile.objectKey }).from(evidenceFile)
 const recorded = new Set(rows.map((row) => row.key))
 
 let removed = 0
-for (const prefix of ['institutions/', 'programs/']) {
+for (const prefix of ['pending/', 'institutions/', 'programs/']) {
   for await (const object of listObjects(prefix)) {
     const old = object.lastModified && Date.now() - object.lastModified.getTime() > GRACE_MS
     if (recorded.has(object.key) || !old) continue

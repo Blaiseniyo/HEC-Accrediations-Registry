@@ -14,8 +14,9 @@ import {
   looksLikePdf,
   MAX_EVIDENCE_BYTES,
   MAX_EVIDENCE_MB,
+  pendingEvidenceKey,
 } from '@/lib/evidence'
-import { deleteObject, objectSize, presignDownload, presignUpload, readObject } from '@/lib/storage'
+import { deleteObject, objectSize, presignDownload, presignUpload, putObject, readObject } from '@/lib/storage'
 import { validated } from '@/lib/validate'
 import { evidenceConfirmSchema, evidenceUploadSchema } from '@/lib/validation/evidence'
 
@@ -46,11 +47,7 @@ export const requestEvidenceUpload = createServerFn({ method: 'POST' })
     await requirePage(pageFor(data.kind), 'edit')
     if (!(await ownerIsLive(db, data.kind, data.ownerId))) return removed()
     const fileId = randomUUID()
-    const url = await presignUpload(
-      evidenceObjectKey(data.kind, data.ownerId, fileId),
-      'application/pdf',
-      data.sizeBytes,
-    )
+    const url = await presignUpload(pendingEvidenceKey(fileId), 'application/pdf', data.sizeBytes)
     return { ok: true, fileId, url }
   })
 
@@ -58,25 +55,30 @@ export const confirmEvidenceUpload = createServerFn({ method: 'POST' })
   .validator(validated(evidenceConfirmSchema))
   .handler(async ({ data }): Promise<ActionResult> => {
     const actor = await requirePage(pageFor(data.kind), 'edit')
+    const pendingKey = pendingEvidenceKey(data.fileId)
     const key = evidenceObjectKey(data.kind, data.ownerId, data.fileId)
     const already = await db.select({ id: evidenceFile.id }).from(evidenceFile).where(eq(evidenceFile.id, data.fileId))
     if (already.length > 0) return { ok: true }
 
-    const size = await objectSize(key)
+    const size = await objectSize(pendingKey)
     if (size === null) return refuse('The upload did not finish. Try again.')
     // Never trust the browser: check the stored bytes themselves.
-    const bytes = size > 0 && size <= MAX_EVIDENCE_BYTES ? await readObject(key) : null
+    const bytes = size > 0 && size <= MAX_EVIDENCE_BYTES ? await readObject(pendingKey) : null
     const problem = !bytes
       ? `This file is empty or larger than ${MAX_EVIDENCE_MB} MB.`
       : !looksLikePdf(bytes)
         ? 'This file is not a real PDF. Choose a PDF file.'
         : null
     if (problem || !bytes) {
-      await deleteObject(key)
+      await deleteObject(pendingKey)
       return refuse(problem ?? 'Choose a PDF file.')
     }
 
     const sha256 = createHash('sha256').update(bytes).digest('hex')
+    // Store the checked bytes under a key no browser can write to: the pending copy can still be overwritten
+    // until its upload URL expires, so it is never the one recorded.
+    await putObject(key, bytes, 'application/pdf')
+    await deleteObject(pendingKey)
     const forInstitution = isInstitutionEvidence(data.kind)
     const ownerColumn = forInstitution ? evidenceFile.institutionId : evidenceFile.programId
     return db.transaction(async (tx) => {
