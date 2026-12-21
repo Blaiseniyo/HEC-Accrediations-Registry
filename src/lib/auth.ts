@@ -6,13 +6,12 @@ import { db } from '@/db'
 import * as schema from '@/db/schema'
 import { env } from '@/env'
 import { checkAttempt, recordSuccess, UNKNOWN_IP } from '@/lib/sign-in-limit'
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/lib/validation/users'
 
 const HOUR = 60 * 60
 const SESSION_HOURS = 8 // without "Keep me signed in"
 const REMEMBERED_SESSION_DAYS = 30
 const SIGN_IN_PATH = '/sign-in/email'
-
-export const PASSWORD_MIN_LENGTH = 10
 
 const options = {
   baseURL: env.BETTER_AUTH_URL,
@@ -23,7 +22,7 @@ const options = {
     enabled: true,
     disableSignUp: true, // only administrators create users (PRD §6)
     minPasswordLength: PASSWORD_MIN_LENGTH,
-    maxPasswordLength: 128,
+    maxPasswordLength: PASSWORD_MAX_LENGTH,
   },
   // Endpoints this app does not use. Profile changes and password resets go through admins.
   disabledPaths: ['/sign-up/email', '/update-user', '/delete-user', '/change-email', '/request-password-reset'],

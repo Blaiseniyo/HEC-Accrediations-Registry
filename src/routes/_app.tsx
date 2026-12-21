@@ -29,13 +29,11 @@ function AppLayout() {
     <div className="flex min-h-screen flex-col md:flex-row">
       <AppSidebar
         user={{ name: user.name, roleLabel: roleLabels[user.role] }}
-        canView={() => true}
+        canView={(page) => user.access[page].view}
         onSignOut={() => void signOut()}
       />
       <main className="min-w-0 flex-1 px-5 pt-7 pb-12 md:px-10">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-5">
-          <Outlet />
-        </div>
+        <Outlet />
       </main>
     </div>
   )

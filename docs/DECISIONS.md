@@ -80,3 +80,31 @@ through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the
   grey on machines set to dark mode.
 - First administrator: `pnpm db:seed` creates it from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` (name
   "System Administrator"); it does nothing if that email already exists.
+
+## D-008 · Users and access (feat/02-users-access)
+- **Invite and reset links are shown to the administrator to copy.** No email server is configured, so after
+  "Add user", "Resend invite" or "Reset password" a dialog shows the one-time link (valid 72 hours, shown only
+  once; only its hash is stored). The panel subtitle therefore says "They get a link to set their password."
+  instead of the design's "They get an email…". SMTP can be added later without changing the flow.
+- **Row actions live in the edit panel.** The design shows only a pencil per row. It opens the same panel in
+  edit mode, which adds an "Account" section: Resend invite / Reset password and Disable / Enable user
+  (disabling asks for confirmation). The table layout is unchanged.
+- **Status** shows Active, Invited (no password set yet) or Disabled. "N people have access" counts active users.
+- **No escalation through Users & access.** Only an administrator can grant the Administrator role, edit or
+  disable an administrator, or reset an administrator's password. Nobody can change their own role, access or
+  status. Together with the last-active-administrator check (taken under a database lock so two admins cannot
+  demote each other at once) the system always keeps an administrator.
+- **Email cannot be changed** after a user is created: it is their sign-in identity. Create a new user instead.
+- **Disabling** deletes the user's sessions (signed out on their next request), cancels open links and forgets
+  their trusted sign-in addresses (D-007). **Setting a password** also signs out every session and forgets
+  trusted addresses. A reset link does not change the current password until it is used.
+- **Landing page:** users without the Overview are sent to the first page they can open; with none, to the
+  no-access page. Programs have no page of their own, so they are not a landing page.
+- **Server function validation answers 400** through `validated(schema)`; missing rights answer 403 and a lost
+  session 401.
+- **Page widths follow the design per screen** (forms 860px, lists 1120px, Users and Import 1240px) through
+  the `Page` component, instead of one width for the whole app.
+- **Audit log** table created now (PRD §4) because user changes must be audited; `actor_id` is set to null if a
+  user row is ever removed, so history is kept.
+- Development test users (PRD §8) share the printed password `registry-test-2026`; they are never created when
+  `NODE_ENV=production`.

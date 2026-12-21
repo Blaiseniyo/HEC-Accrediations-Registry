@@ -1,5 +1,5 @@
 import { eq, sql } from 'drizzle-orm'
-import { db } from '@/db'
+import { db, type Tx } from '@/db'
 import { signInAttempt, trustedSignIn } from '@/db/schema'
 
 /**
@@ -72,4 +72,9 @@ async function reserveAttempt(key: string, max: number, now = new Date()): Promi
   if (!row || row.failures <= max) return 0
   const unblockAt = row.windowStart.getTime() + WINDOW_MINUTES * 60_000
   return Math.max(1, Math.ceil((unblockAt - now.getTime()) / 60_000))
+}
+
+/** After a password change or when an account is disabled, its known addresses must earn trust again. */
+export async function forgetTrustedAddresses(tx: Tx, email: string): Promise<void> {
+  await tx.delete(trustedSignIn).where(sql`starts_with(${trustedSignIn.key}, ${attemptKey(email, '')})`)
 }

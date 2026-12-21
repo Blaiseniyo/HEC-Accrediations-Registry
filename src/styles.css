@@ -43,6 +43,7 @@
   --neutral-soft: #f1f5f9;
 
   --border: #e2e8f0;
+  --border-subtle: #eef2f5;
   --input: #cbd5e1;
   --ring: #016b85;
 
@@ -103,6 +104,7 @@
   --color-neutral: var(--neutral);
   --color-neutral-soft: var(--neutral-soft);
   --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
@@ -129,5 +131,28 @@
   }
   a:hover {
     color: var(--primary-hover);
+  }
+}
+
+/* The registry's table look from the design: muted header, subtle row lines, highlighted hover. */
+@layer components {
+  .data-table {
+    @apply w-full border-separate border-spacing-0 text-sm;
+  }
+  .data-table thead th {
+    @apply border-b bg-muted px-4 py-2.5 text-left font-medium text-muted-foreground text-small;
+  }
+  .data-table tbody td,
+  .data-table tbody th {
+    @apply border-border-subtle border-b px-4 py-3 align-middle;
+  }
+  .data-table tbody th {
+    @apply text-left font-normal;
+  }
+  .data-table tbody tr:last-child > * {
+    @apply border-b-0;
+  }
+  .data-table tbody tr:hover > * {
+    @apply bg-accent;
   }
 }
