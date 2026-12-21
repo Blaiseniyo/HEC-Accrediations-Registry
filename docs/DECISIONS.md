@@ -231,3 +231,18 @@ ISO `date` values; date pickers and the Excel import are unaffected.
   20,000 rows (by last row number; CSV line breaks LF, CRLF or CR) and 200 columns (security review findings).
 - The `validated` batch status is not used: batches are recorded when imported (committed) or failed.
 - "Past imports" (last 20) is shown to everyone who can view Import data; the wizard needs edit.
+
+## D-017 · Overview (step 10)
+
+- Every figure is a SQL aggregate run in parallel (no program rows are loaded); the status counts use the same
+  `programStatusSql` as the lists, so the dashboard and the tables always agree.
+- "Programs by level" and the status bar are plain HTML bars, as drawn in the design, not Recharts: they are
+  simple proportions and need no axes or tooltips. Recharts stays available if a real chart is needed later.
+- The institutions card lists the 10 institutions with the most overdue program reviews ("View all →" opens
+  the full list). People without Institutions view see the figures but no View/row links.
+- "Download report" builds an .xlsx with two sheets: Figures (totals, review status with shares, levels) and
+  Institutions (every institution, not only the top 10).
+- The overview query is cached under the `institutions` key, so any save that refreshes institutions also
+  refreshes the figures.
+- `cn` is configured with the app's own text sizes (`text-stat`, `text-small`…); without it, a size class and
+  a colour class on one element cancelled out (the red overdue number lost its size).
