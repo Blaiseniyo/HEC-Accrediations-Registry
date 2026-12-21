@@ -10,6 +10,7 @@ import { ProgramForm, programFieldLabels } from '@/components/programs/program-f
 import { programFormOptionsQuery, programHistoryQuery, programQuery } from '@/components/programs/programs-query'
 import { RemoveProgram } from '@/components/programs/remove-program'
 import { Skeleton } from '@/components/ui/skeleton'
+import { evidenceFileLabels } from '@/lib/evidence'
 import { requireEdit } from '@/lib/route-access'
 import { isUuid } from '@/lib/validation/registry'
 
@@ -66,7 +67,7 @@ function EditProgramPage() {
         footerStart={<RemoveProgram id={id} name={data.name} />}
       >
         <CommentsCard programId={data.id} comments={data.comments} />
-        <HistoryCard entries={history} labels={programFieldLabels} />
+        <HistoryCard entries={history} labels={{ ...programFieldLabels, ...evidenceFileLabels }} />
       </ProgramForm>
     </Page>
   )

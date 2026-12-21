@@ -47,3 +47,31 @@ const keySegments: Record<EvidenceKind, string> = {
 export function evidenceObjectKey(kind: EvidenceKind, ownerId: string, fileId: string): string {
   return `${keySegments[kind].replace('{id}', ownerId)}/${fileId}.pdf`
 }
+
+/** Shorter names for the change history, where the slot name is followed by "file". */
+export const evidenceFileLabels: Record<EvidenceKind, string> = {
+  institution_accreditation: 'Institution accreditation file',
+  institution_last_review: 'Last institutional review file',
+  program_evidence_1: 'Evidence 1 file',
+  program_evidence_2: 'Evidence 2 file',
+}
+
+export const MAX_EVIDENCE_MB = 20
+export const MAX_EVIDENCE_BYTES = MAX_EVIDENCE_MB * 1024 * 1024
+
+export function isInstitutionEvidence(kind: EvidenceKind): boolean {
+  return kind === 'institution_accreditation' || kind === 'institution_last_review'
+}
+
+/** The check made before upload, in the browser and on the server. Returns the problem, or null. */
+export function evidenceFileProblem(file: { name: string; size: number }): string | null {
+  if (!file.name.toLowerCase().endsWith('.pdf')) return 'Choose a PDF file.'
+  if (file.size === 0) return 'This file is empty.'
+  if (file.size > MAX_EVIDENCE_BYTES) return `This file is larger than ${MAX_EVIDENCE_MB} MB.`
+  return null
+}
+
+/** A real PDF starts with "%PDF-", whatever its name says. */
+export function looksLikePdf(bytes: Uint8Array): boolean {
+  return [0x25, 0x50, 0x44, 0x46, 0x2d].every((byte, i) => bytes[i] === byte)
+}

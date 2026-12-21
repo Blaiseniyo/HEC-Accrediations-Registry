@@ -9,6 +9,7 @@ import { Page } from '@/components/layout/page'
 import { PageHeader } from '@/components/layout/page-header'
 import { PageError, PageNotFound } from '@/components/page-states'
 import { Skeleton } from '@/components/ui/skeleton'
+import { evidenceFileLabels } from '@/lib/evidence'
 import { requireEdit } from '@/lib/route-access'
 import { isUuid } from '@/lib/validation/registry'
 
@@ -57,7 +58,7 @@ function EditInstitutionPage() {
         existing={data}
         footerStart={<RemoveInstitution id={id} name={data.acronym ?? data.name} programCount={data.programCount} />}
       >
-        <HistoryCard entries={history} labels={institutionFieldLabels} />
+        <HistoryCard entries={history} labels={{ ...institutionFieldLabels, ...evidenceFileLabels }} />
       </InstitutionForm>
     </Page>
   )

@@ -3,6 +3,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { EvidenceFileInput } from '@/components/evidence/evidence-file-input'
+import { usePendingEvidence } from '@/components/evidence/upload'
 import { CalculatedDate } from '@/components/form/calculated-date'
 import { FormCard } from '@/components/form/form-card'
 import { describedBy, FormField } from '@/components/form/form-field'
@@ -13,7 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { formatDate, todayIso } from '@/lib/dates'
-import { evidenceLabels } from '@/lib/evidence'
+import { evidenceFileLabels, evidenceLabels } from '@/lib/evidence'
 import { dueStatus, INSTITUTION_REVIEW_YEARS, institutionNextReview } from '@/lib/review'
 import { type InstitutionFormValues, institutionSchema } from '@/lib/validation/institutions'
 import {
@@ -61,6 +63,7 @@ export function InstitutionForm({ existing, footerStart, children }: Props) {
   const navigate = useNavigate()
   const [refusal, setRefusal] = useState<{ field?: string; message: string }>()
   const saved = useRef(false)
+  const evidence = usePendingEvidence()
 
   const form = useForm({
     defaultValues: initialValues(existing),
@@ -85,9 +88,11 @@ export function InstitutionForm({ existing, footerStart, children }: Props) {
       }
       const id = existing?.id ?? result.id
       if (!id) return
+      const failed = await evidence.uploadAll(id, evidenceFileLabels)
       await queryClient.invalidateQueries({ queryKey: ['institutions'] })
       saved.current = true
       toast.success(existing ? 'Changes saved' : 'Institution added')
+      for (const message of failed) toast.error(`Saved, but a file was not uploaded. ${message}`)
       await navigate({ to: '/institutions/$id', params: { id } })
     },
   })
@@ -110,7 +115,7 @@ export function InstitutionForm({ existing, footerStart, children }: Props) {
         void form.handleSubmit()
       }}
     >
-      <UnsavedChangesGuard dirty={isDirty} saved={saved} />
+      <UnsavedChangesGuard dirty={isDirty || evidence.hasFiles} saved={saved} />
 
       <FormCard title="Institution">
         <form.Field name="name" validators={{ onBlur: ({ value }) => fieldError(fieldSchema('name'), value) }}>
@@ -247,10 +252,16 @@ export function InstitutionForm({ existing, footerStart, children }: Props) {
         </FormField>
       </FormCard>
 
-      <FormCard title="Evidence" description="Record whether each file is correct.">
+      <FormCard title="Evidence" description="Upload the files and record whether each one is correct.">
         <form.Field name="accreditationEvidence">
           {(field) => (
             <EvidenceBox label={evidenceLabels.institution_accreditation}>
+              <EvidenceFileInput
+                label={evidenceLabels.institution_accreditation}
+                current={existing?.accreditationFile ?? null}
+                pending={evidence.files.institution_accreditation ?? null}
+                onChange={(file) => evidence.setFile('institution_accreditation', file)}
+              />
               <VerdictChoice
                 name="accreditationEvidence"
                 label={evidenceLabels.institution_accreditation}
@@ -263,6 +274,12 @@ export function InstitutionForm({ existing, footerStart, children }: Props) {
         <form.Field name="lastReviewEvidence">
           {(field) => (
             <EvidenceBox label={evidenceLabels.institution_last_review}>
+              <EvidenceFileInput
+                label={evidenceLabels.institution_last_review}
+                current={existing?.lastReviewFile ?? null}
+                pending={evidence.files.institution_last_review ?? null}
+                onChange={(file) => evidence.setFile('institution_last_review', file)}
+              />
               <VerdictChoice
                 name="lastReviewEvidence"
                 label={evidenceLabels.institution_last_review}

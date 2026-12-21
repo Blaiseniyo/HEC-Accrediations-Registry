@@ -3,6 +3,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { EvidenceFileInput } from '@/components/evidence/evidence-file-input'
+import { usePendingEvidence } from '@/components/evidence/upload'
 import { CalculatedDate } from '@/components/form/calculated-date'
 import { FormCard } from '@/components/form/form-card'
 import { describedBy, FormField } from '@/components/form/form-field'
@@ -15,7 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { formatDate, todayIso } from '@/lib/dates'
-import { evidenceLabels } from '@/lib/evidence'
+import { evidenceFileLabels, evidenceLabels } from '@/lib/evidence'
 import { PROGRAM_REVIEW_EXTRA_YEARS, programNextReview, programStatus, reviewStatusLabels } from '@/lib/review'
 import { COMMENT_MAX_LENGTH, firstCommentSchema } from '@/lib/validation/comments'
 import {
@@ -86,6 +88,7 @@ export function ProgramForm({ options, institutionId = '', existing, footerStart
   const navigate = useNavigate()
   const [refusal, setRefusal] = useState<{ field?: string; message: string }>()
   const saved = useRef(false)
+  const evidence = usePendingEvidence()
 
   const form = useForm({
     defaultValues: initialValues(institutionId, existing),
@@ -108,12 +111,14 @@ export function ProgramForm({ options, institutionId = '', existing, footerStart
       }
       const id = existing?.id ?? result.id
       if (!id) return
+      const failed = await evidence.uploadAll(id, evidenceFileLabels)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['programs'] }),
         queryClient.invalidateQueries({ queryKey: ['institutions'] }),
       ])
       saved.current = true
       toast.success(existing ? 'Changes saved' : 'Program added')
+      for (const message of failed) toast.error(`Saved, but a file was not uploaded. ${message}`)
       await navigate({ to: '/programs/$id', params: { id } })
     },
   })
@@ -137,7 +142,7 @@ export function ProgramForm({ options, institutionId = '', existing, footerStart
         void form.handleSubmit()
       }}
     >
-      <UnsavedChangesGuard dirty={isDirty} saved={saved} />
+      <UnsavedChangesGuard dirty={isDirty || evidence.hasFiles} saved={saved} />
 
       <FormCard title="Program">
         <form.Field name="institutionId" validators={checkOnSubmit('institutionId')}>
@@ -320,10 +325,16 @@ export function ProgramForm({ options, institutionId = '', existing, footerStart
         </form.Field>
       </FormCard>
 
-      <FormCard title="Evidence" description="Record whether each file is correct.">
+      <FormCard title="Evidence" description="Upload the files and record whether each one is correct.">
         <form.Field name="evidence1Correct">
           {(field) => (
             <EvidenceBox label={evidenceLabels.program_evidence_1}>
+              <EvidenceFileInput
+                label={evidenceLabels.program_evidence_1}
+                current={existing?.evidence1File ?? null}
+                pending={evidence.files.program_evidence_1 ?? null}
+                onChange={(file) => evidence.setFile('program_evidence_1', file)}
+              />
               <VerdictChoice
                 name="evidence1Correct"
                 label={evidenceLabels.program_evidence_1}
@@ -336,6 +347,12 @@ export function ProgramForm({ options, institutionId = '', existing, footerStart
         <form.Field name="evidence2Correct">
           {(field) => (
             <EvidenceBox label={evidenceLabels.program_evidence_2}>
+              <EvidenceFileInput
+                label={evidenceLabels.program_evidence_2}
+                current={existing?.evidence2File ?? null}
+                pending={evidence.files.program_evidence_2 ?? null}
+                onChange={(file) => evidence.setFile('program_evidence_2', file)}
+              />
               <VerdictChoice
                 name="evidence2Correct"
                 label={evidenceLabels.program_evidence_2}

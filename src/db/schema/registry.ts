@@ -15,6 +15,7 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core'
+import { MAX_EVIDENCE_BYTES } from '@/lib/evidence'
 import { institutionNextReviewSql, programNextReviewSql } from '@/lib/review'
 import { user } from './auth'
 import {
@@ -46,8 +47,6 @@ const recordKeeping = {
   updatedBy: uuid().references(() => user.id, { onDelete: 'set null' }),
   deletedAt: timestamp({ withTimezone: true }),
 }
-
-export const MAX_EVIDENCE_BYTES = 20 * 1024 * 1024
 
 export const qualificationLevel = snakeCase.table(
   'qualification_levels',

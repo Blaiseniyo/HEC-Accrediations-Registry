@@ -184,3 +184,19 @@ ISO `date` values; date pickers and the Excel import are unaffected.
   first comment in the same transaction. Comments imported from Excel show as "Imported from Excel".
 - The Comments card appears on the program page and on Edit program, oldest first. On Edit program it posts on
   its own, separately from Save changes.
+
+## D-015 · Evidence files (step 08)
+- Files chosen in Add/Edit forms are uploaded **after the record is saved** (a new record has no id to store
+  them under before that). A chosen file shows "Uploaded when you save" with Undo, and counts as an unsaved
+  change. If a file fails after the record saved, the record stays saved and a toast names the file and reason.
+- Flow: the server checks edit rights, owner, `.pdf` name and size (≤ 20 MB) and returns a 5-minute presigned
+  PUT whose signature fixes the content type and length; the browser sends the file straight to storage; the
+  server then reads the stored bytes, checks the `%PDF-` signature, stores the SHA-256 and records the file.
+  A file that fails the check is deleted at once. Keys are built from ids only.
+- The bucket gets a CORS rule for the app's own origin (`BETTER_AUTH_URL`), set with the standard S3 API in
+  `ensureBucket`. In production `S3_ENDPOINT` must be reachable from staff browsers (see README).
+- Replacing a file keeps the old one (`is_current = false`) in the table and in storage. The change is logged
+  on the institution or program ("Changed evidence 1 file"), so it appears in the record's change history.
+- Download links ask for a 5-minute URL only when clicked, so links on an open page never go stale.
+- `pnpm storage:cleanup [--dry-run]` deletes stored objects older than 24 hours that no evidence record
+  points to (abandoned uploads). Recorded files, current or replaced, are never deleted.

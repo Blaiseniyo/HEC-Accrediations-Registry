@@ -5,6 +5,7 @@ import {
   HeadBucketCommand,
   HeadObjectCommand,
   ListObjectsV2Command,
+  PutBucketCorsCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3'
@@ -33,7 +34,10 @@ const client = new S3Client({
 const bucket = env.S3_BUCKET
 let bucketReady: Promise<void> | undefined
 
-/** Creates the bucket on first use. New S3 buckets are private by default. */
+/**
+ * Creates the bucket on first use (new S3 buckets are private), and lets the app's own pages upload and
+ * download through presigned URLs (CORS). Nothing is public: every request still needs a signed URL.
+ */
 export function ensureBucket(): Promise<void> {
   bucketReady ??= (async () => {
     try {
@@ -41,6 +45,21 @@ export function ensureBucket(): Promise<void> {
     } catch {
       await client.send(new CreateBucketCommand({ Bucket: bucket }))
     }
+    await client.send(
+      new PutBucketCorsCommand({
+        Bucket: bucket,
+        CORSConfiguration: {
+          CORSRules: [
+            {
+              AllowedOrigins: [new URL(env.BETTER_AUTH_URL).origin],
+              AllowedMethods: ['PUT', 'GET'],
+              AllowedHeaders: ['content-type'],
+              MaxAgeSeconds: 600,
+            },
+          ],
+        },
+      }),
+    )
   })().catch((error: unknown) => {
     bucketReady = undefined // allow a retry once storage is reachable
     throw error
