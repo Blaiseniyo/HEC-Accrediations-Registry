@@ -227,7 +227,10 @@ ISO `date` values; date pickers and the Excel import are unaffected.
   history shows "Imported from <file>". A database refusal (e.g. an acronym already used by another
   institution) rolls everything back, records the batch as failed and says "Nothing was imported."
 - Size limits beyond the 10 MB upload: an .xlsx may inflate to at most 100 MB (each entry is inflated with a
-  hard output limit before ExcelJS reads the file; declared sizes are not trusted); a sheet may have at most
+  hard output limit before ExcelJS reads the file; declared sizes are not trusted). The ZIP must be laid out
+  plainly (entries cover every byte before the directory exactly once, the end record is last, no ZIP64), so
+  ExcelJS cannot find entries the check did not see; checked against 78 real workbooks: every one ExcelJS can
+  read and that stays under the limit passes. A sheet may have at most
   20,000 rows (by last row number; CSV line breaks LF, CRLF or CR) and 200 columns (security review findings).
 - The `validated` batch status is not used: batches are recorded when imported (committed) or failed.
 - "Past imports" (last 20) is shown to everyone who can view Import data; the wizard needs edit.

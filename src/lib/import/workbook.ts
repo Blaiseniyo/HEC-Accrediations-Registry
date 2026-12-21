@@ -19,41 +19,67 @@ export class SheetTooLargeError extends Error {}
 /**
  * Inflates every entry of an .xlsx (a ZIP) with a hard output limit, before ExcelJS unzips it, so a small
  * file that expands enormously is refused. Sizes the file declares are not trusted: the real output is
- * counted. Returns the total, or null when the file is not a readable ZIP or passes the limit.
+ * counted. Returns the total, or null when the file is not a plain, fully accounted-for ZIP or passes the limit.
+ *
+ * The layout must be canonical (entries back to back from byte 0, in any order, then the central directory, then the end
+ * record and its comment, nothing else, no ZIP64): then any unzipper, ExcelJS's included, sees exactly the entries checked here.
  */
 export function unzippedSizeWithin(bytes: Uint8Array, limit: number): number | null {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const u16 = (at: number) => view.getUint16(at, true)
   const u32 = (at: number) => view.getUint32(at, true)
-  // The end-of-central-directory record is in the last 22 bytes plus an optional comment of up to 64 KB.
+  // The end record is the last thing in the file, followed only by its comment, whose length must fill the rest.
   let end = -1
   for (let at = bytes.length - 22; at >= Math.max(0, bytes.length - 22 - 0xffff); at--)
-    if (u32(at) === 0x06054b50) {
+    if (u32(at) === 0x06054b50 && at + 22 + u16(at + 20) === bytes.length) {
       end = at
       break
     }
   if (end === -1) return null
-  let entry = u32(end + 16)
+  const count = u16(end + 10)
+  const directorySize = u32(end + 12)
+  const directoryStart = u32(end + 16)
+  const singleDisk = u16(end + 4) === 0 && u16(end + 6) === 0 && u16(end + 8) === count
+  const noZip64 = count !== 0xffff && directorySize !== 0xffffffff && directoryStart !== 0xffffffff
+  if (!singleDisk || !noZip64 || directoryStart + directorySize !== end) return null
+
+  let entry = directoryStart
+  const spans: [number, number][] = [] // where each entry starts and ends in the file
   let total = 0
   try {
-    for (let i = 0; i < u16(end + 10); i++) {
-      if (entry + 46 > bytes.length || u32(entry) !== 0x02014b50) return null
+    for (let i = 0; i < count; i++) {
+      if (entry + 46 > end || u32(entry) !== 0x02014b50) return null
+      const flags = u16(entry + 8)
       const method = u16(entry + 10)
       const compressedSize = u32(entry + 20)
       const local = u32(entry + 42)
-      if (local + 30 > bytes.length || u32(local) !== 0x04034b50) return null
+      if (compressedSize === 0xffffffff || u16(entry + 34) !== 0) return null
+      if (local + 30 > directoryStart || u32(local) !== 0x04034b50) return null
       const start = local + 30 + u16(local + 26) + u16(local + 28)
+      let next = start + compressedSize
+      if (next > directoryStart) return null
+      // An optional data descriptor follows the data when bit 3 is set (12 bytes, or 16 with its signature).
+      if (flags & 0x8) next += next + 4 <= directoryStart && u32(next) === 0x08074b50 ? 16 : 12
       const data = bytes.subarray(start, start + compressedSize)
       if (method === 0) total += data.length
       else if (method === 8) total += inflateRawSync(data, { maxOutputLength: Math.max(1, limit - total + 1) }).length
       else return null
       if (total > limit) return null
+      spans.push([local, next])
       entry += 46 + u16(entry + 28) + u16(entry + 30) + u16(entry + 32)
     }
   } catch {
     return null // corrupt data, or the output limit was passed while inflating
   }
-  return total
+  if (entry !== end) return null // nothing hidden in the directory after its last record
+  // The directory may list entries in any order, but together they must cover every byte before it, once.
+  spans.sort((a, b) => a[0] - b[0])
+  let covered = 0
+  for (const [start, stop] of spans) {
+    if (start !== covered) return null
+    covered = stop
+  }
+  return covered === directoryStart ? total : null
 }
 
 export const importFileType = (fileName: string): 'xlsx' | 'csv' | null => {
