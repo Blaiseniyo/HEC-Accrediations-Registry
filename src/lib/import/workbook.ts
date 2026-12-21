@@ -28,14 +28,15 @@ export function unzippedSizeWithin(bytes: Uint8Array, limit: number): number | n
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const u16 = (at: number) => view.getUint16(at, true)
   const u32 = (at: number) => view.getUint32(at, true)
-  // The end record is the last thing in the file, followed only by its comment, whose length must fill the rest.
+  // Like JSZip (ExcelJS's unzipper), take the last end-record signature in the file; it must be followed only
+  // by its comment, whose length fills the rest. A fake record hidden in a comment is therefore refused.
   let end = -1
   for (let at = bytes.length - 22; at >= Math.max(0, bytes.length - 22 - 0xffff); at--)
-    if (u32(at) === 0x06054b50 && at + 22 + u16(at + 20) === bytes.length) {
+    if (u32(at) === 0x06054b50) {
       end = at
       break
     }
-  if (end === -1) return null
+  if (end === -1 || end + 22 + u16(end + 20) !== bytes.length) return null
   const count = u16(end + 10)
   const directorySize = u32(end + 12)
   const directoryStart = u32(end + 16)
