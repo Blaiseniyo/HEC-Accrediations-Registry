@@ -1,12 +1,15 @@
 import { eq, sql } from 'drizzle-orm'
 import { db } from '@/db'
-import { signInAttempt } from '@/db/schema'
+import { signInAttempt, trustedSignIn } from '@/db/schema'
 
 /**
- * Sign-in rate limit (PRD §6): after 5 failed attempts for the same email from the same IP,
- * further attempts are refused until 15 minutes after the first failure. A second, looser
- * counter per email (any IP) stops guessing from many addresses. A successful sign-in clears
- * both. Stored in Postgres so it holds across restarts and instances.
+ * Sign-in rate limit (PRD §6), stored in Postgres so it holds across restarts and instances.
+ * - 5 attempts per email + IP within 15 minutes of the first (the PRD rule).
+ * - 20 attempts per email from any IP, so rotating addresses does not help an attacker.
+ *   An address that has signed in to that account before is exempt, so an outsider
+ *   cannot lock staff out from their usual network.
+ * A successful sign-in clears its email + IP counter and marks the address as known. The
+ * per-email counter is left to expire, so a real sign-in does not hand an attacker new guesses.
  */
 export const MAX_FAILURES = 5
 export const MAX_FAILURES_PER_EMAIL = 20
@@ -17,12 +20,25 @@ export function attemptKey(email: string, ip: string): string {
   return `${email.trim().toLowerCase()}|${ip}`
 }
 
-/** The counters one attempt touches, each with the number of failures that blocks it. */
-export function attemptKeys(email: string, ip: string): { key: string; max: number }[] {
-  return [
-    { key: attemptKey(email, ip), max: MAX_FAILURES },
-    { key: attemptKey(email, ANY_IP), max: MAX_FAILURES_PER_EMAIL },
-  ]
+/** Counts this attempt and returns the minutes it is blocked for (0 = go ahead). */
+export async function checkAttempt(email: string, ip: string): Promise<number> {
+  const pairKey = attemptKey(email, ip)
+  const waitForPair = await reserveAttempt(pairKey, MAX_FAILURES)
+  if (waitForPair > 0) return waitForPair
+  const known = await db.query.trustedSignIn.findFirst({ where: { key: pairKey }, columns: { key: true } })
+  if (known) return 0
+  return reserveAttempt(attemptKey(email, ANY_IP), MAX_FAILURES_PER_EMAIL)
+}
+
+export async function recordSuccess(email: string, ip: string): Promise<void> {
+  const pairKey = attemptKey(email, ip)
+  await db.transaction(async (tx) => {
+    await tx.delete(signInAttempt).where(eq(signInAttempt.key, pairKey))
+    await tx
+      .insert(trustedSignIn)
+      .values({ key: pairKey, lastSuccessAt: new Date() })
+      .onConflictDoUpdate({ target: trustedSignIn.key, set: { lastSuccessAt: sql`now()` } })
+  })
 }
 
 /**
@@ -30,7 +46,7 @@ export function attemptKeys(email: string, ip: string): { key: string; max: numb
  * minutes the key is blocked for (0 = go ahead). Reserving first means parallel requests cannot
  * all slip in under the limit. A successful sign-in clears the count again.
  */
-export async function reserveAttempt(key: string, max: number, now = new Date()): Promise<number> {
+async function reserveAttempt(key: string, max: number, now = new Date()): Promise<number> {
   const expired = sql`${signInAttempt.windowStart} < now() - make_interval(mins => ${WINDOW_MINUTES})`
   const [row] = await db
     .insert(signInAttempt)
@@ -47,8 +63,4 @@ export async function reserveAttempt(key: string, max: number, now = new Date())
   if (!row || row.failures <= max) return 0
   const unblockAt = row.windowStart.getTime() + WINDOW_MINUTES * 60_000
   return Math.max(1, Math.ceil((unblockAt - now.getTime()) / 60_000))
-}
-
-export async function clearFailures(key: string): Promise<void> {
-  await db.delete(signInAttempt).where(eq(signInAttempt.key, key))
 }

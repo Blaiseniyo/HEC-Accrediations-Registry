@@ -15,6 +15,8 @@ describe('safeRedirect', () => {
     '/\\evil.example',
     '/\t/evil.example',
     '/\n/evil.example',
+    '/.//evil.example',
+    '/x/..//evil.example',
 
     'javascript:alert(1)',
     '',

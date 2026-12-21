@@ -72,9 +72,15 @@ export const verification = snakeCase.table(
   (t) => [index().on(t.identifier)],
 )
 
-/** Failed sign-in attempts per email + IP, for the 5-per-15-minutes limit (src/lib/sign-in-limit.ts). */
+/** Sign-in attempts per email + IP and per email, for the rate limit (src/lib/sign-in-limit.ts). */
 export const signInAttempt = snakeCase.table('sign_in_attempt', {
   key: text().primaryKey(),
   failures: integer().notNull(),
   windowStart: timestamp({ withTimezone: true }).notNull(),
+})
+
+/** Email + IP pairs that have signed in successfully; exempt from the per-email limit. */
+export const trustedSignIn = snakeCase.table('trusted_sign_in', {
+  key: text().primaryKey(),
+  lastSuccessAt: timestamp({ withTimezone: true }).notNull(),
 })

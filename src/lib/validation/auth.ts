@@ -18,7 +18,10 @@ export function safeRedirect(target: unknown): string {
   if (typeof target !== 'string' || !target.startsWith('/')) return '/'
   try {
     const url = new URL(target, PLACEHOLDER_ORIGIN)
-    return url.origin === PLACEHOLDER_ORIGIN ? `${url.pathname}${url.search}${url.hash}` : '/'
+    const path = `${url.pathname}${url.search}${url.hash}`
+    // Dot segments can collapse into "//host" (e.g. "/.//evil.example"), which a browser reads as another site.
+    const sameSite = url.origin === PLACEHOLDER_ORIGIN && !path.startsWith('//') && !path.startsWith('/\\')
+    return sameSite ? path : '/'
   } catch {
     return '/'
   }
