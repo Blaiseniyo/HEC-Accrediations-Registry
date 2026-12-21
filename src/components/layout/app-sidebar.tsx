@@ -1,8 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Building2, LayoutDashboard, LogOut, Upload, Users } from 'lucide-react'
 import type { ComponentType } from 'react'
-
-export type AppPage = 'overview' | 'institutions' | 'programs' | 'import' | 'users'
+import type { AppPage } from '@/lib/roles'
 
 type NavItem = { page: AppPage; label: string; to: string; icon: ComponentType<{ className?: string }> }
 

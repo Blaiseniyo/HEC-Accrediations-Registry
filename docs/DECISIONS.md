@@ -50,16 +50,22 @@ through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the
   forward once a day while in use. No session cookie cache, so a revoked or disabled user is out on the
   next request.
 - **Rate limit.** Better Auth's built-in limiter counts requests per IP and path, not attempts per account.
-  `src/lib/sign-in-limit.ts` counts attempts in the `sign_in_attempt` table: 5 per email + IP and, so that
-  rotating addresses does not help, 20 per email from any IP, both within 15 minutes of the first. Each
-  attempt is reserved with one atomic upsert **before** the password is checked, so parallel requests cannot
-  slip past the limit; a successful sign-in clears both counters. A blocked attempt gets "Too many failed
-  sign-in attempts. Try again in N minutes." Trade-off: someone who knows a staff email can lock that account
-  out for 15 minutes; acceptable for an internal tool, and it clears itself after 15 minutes.
+  `src/lib/sign-in-limit.ts` counts attempts in Postgres: 5 per email + IP (the PRD rule) and 20 per email
+  from any IP, so rotating addresses does not help, both within 15 minutes of the first. Each attempt is
+  reserved with one atomic upsert **before** the password is checked, so parallel requests cannot slip past.
+  A blocked attempt gets "Too many failed sign-in attempts. Try again in N minutes."
+- **No lock-out of staff by outsiders.** An address that signed in to an account in the last 30 days
+  (`trusted_sign_in`) skips the per-email limit (the 5-per-address limit still applies); an unknown address
+  (no `X-Real-IP`) is never trusted. Feat/02 must clear an account's entries when its password is reset or
+  it is disabled, so staff on their usual network can always sign in. A
+  success clears only its own email + IP counter; the per-email counter expires on its own, so a real
+  sign-in does not give an attacker fresh guesses. Only a staff member on a brand-new address can be held
+  up, for at most 15 minutes, during an attack on their account.
 - **Client IP** is read only from `X-Real-IP`. `X-Forwarded-For` can be written by the client, so it is
   ignored. In production the reverse proxy must overwrite `X-Real-IP` with the connecting address (README).
 - **Post-sign-in redirect** is parsed with `new URL()` the way a browser does and must stay on our origin,
-  so tricks such as `/\t/evil.example` (browsers drop the tab) fall back to `/`.
+  so tricks such as `/\t/evil.example` (browsers drop the tab) or `/.//evil.example`
+  (collapses to `//evil.example`) fall back to `/`.
 - **Messages.** Unknown email and wrong password both show "Email or password is incorrect." A disabled
   user with the right password sees "Your account is disabled. Contact the ICT unit." (they already proved
   the password, so this reveals nothing).
@@ -74,3 +80,34 @@ through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the
   grey on machines set to dark mode.
 - First administrator: `pnpm db:seed` creates it from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` (name
   "System Administrator"); it does nothing if that email already exists.
+
+## D-008 · Users and access (feat/02-users-access)
+- **Invite and reset links are shown to the administrator to copy.** No email server is configured, so after
+  "Add user", "Resend invite" or "Reset password" a dialog shows the one-time link (valid 72 hours, shown only
+  once; only its hash is stored). The panel subtitle therefore says "They get a link to set their password."
+  instead of the design's "They get an email…". SMTP can be added later without changing the flow.
+- **Row actions live in the edit panel.** The design shows only a pencil per row. It opens the same panel in
+  edit mode, which adds an "Account" section: Resend invite / Reset password and Disable / Enable user
+  (disabling asks for confirmation). The table layout is unchanged.
+- **Status** shows Active, Invited (no password set yet) or Disabled. "N people have access" counts active users.
+- **No escalation through Users & access.** Users & access edit can be given to non-administrators (PRD
+  §6), but they can only grant, change, disable or invite people whose access is within their own, never
+  administrators (`isWithin` in `src/lib/roles.ts`); their role templates are trimmed to their own access and
+  boxes beyond it are disabled. **Resetting an existing password is for administrators only**, because the link
+  lets its holder sign in as that user. Nobody can change their own role, access or status. Together with the
+  last-active-administrator check (taken under a database lock so two admins cannot demote each other at once)
+  the system always keeps an administrator.
+- **Email cannot be changed** after a user is created: it is their sign-in identity. Create a new user instead.
+- **Disabling** deletes the user's sessions (signed out on their next request), cancels open links and forgets
+  their trusted sign-in addresses (D-007). **Setting a password** also signs out every session and forgets
+  trusted addresses. A reset link does not change the current password until it is used.
+- **Landing page:** users without the Overview are sent to the first page they can open; with none, to the
+  no-access page. Programs have no page of their own, so they are not a landing page.
+- **Server function validation answers 400** through `validated(schema)`; missing rights answer 403 and a lost
+  session 401.
+- **Page widths follow the design per screen** (forms 860px, lists 1120px, Users and Import 1240px) through
+  the `Page` component, instead of one width for the whole app.
+- **Audit log** table created now (PRD §4) because user changes must be audited; `actor_id` is set to null if a
+  user row is ever removed, so history is kept.
+- Development test users (PRD §8) share the printed password `registry-test-2026`; they are never created when
+  `NODE_ENV=production`.

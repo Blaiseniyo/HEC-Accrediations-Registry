@@ -1,28 +1,53 @@
 import { eq, sql } from 'drizzle-orm'
-import { db } from '@/db'
-import { signInAttempt } from '@/db/schema'
+import { db, type Tx } from '@/db'
+import { signInAttempt, trustedSignIn } from '@/db/schema'
 
 /**
- * Sign-in rate limit (PRD §6): after 5 failed attempts for the same email from the same IP,
- * further attempts are refused until 15 minutes after the first failure. A second, looser
- * counter per email (any IP) stops guessing from many addresses. A successful sign-in clears
- * both. Stored in Postgres so it holds across restarts and instances.
+ * Sign-in rate limit (PRD §6), stored in Postgres so it holds across restarts and instances.
+ * - 5 attempts per email + IP within 15 minutes of the first (the PRD rule).
+ * - 20 attempts per email from any IP, so rotating addresses does not help an attacker.
+ *   An address that signed in to that account in the last 30 days is exempt (the 5-per-address
+ *   limit still applies), so an outsider cannot lock staff out from their usual network.
+ * A successful sign-in clears its email + IP counter and marks the address as known. The
+ * per-email counter is left to expire, so a real sign-in does not hand an attacker new guesses.
  */
 export const MAX_FAILURES = 5
 export const MAX_FAILURES_PER_EMAIL = 20
 export const WINDOW_MINUTES = 15
 const ANY_IP = '*'
+export const UNKNOWN_IP = 'unknown'
+const TRUST_DAYS = 30
 
 export function attemptKey(email: string, ip: string): string {
   return `${email.trim().toLowerCase()}|${ip}`
 }
 
-/** The counters one attempt touches, each with the number of failures that blocks it. */
-export function attemptKeys(email: string, ip: string): { key: string; max: number }[] {
-  return [
-    { key: attemptKey(email, ip), max: MAX_FAILURES },
-    { key: attemptKey(email, ANY_IP), max: MAX_FAILURES_PER_EMAIL },
-  ]
+/** Counts this attempt and returns the minutes it is blocked for (0 = go ahead). */
+export async function checkAttempt(email: string, ip: string): Promise<number> {
+  const pairKey = attemptKey(email, ip)
+  const waitForPair = await reserveAttempt(pairKey, MAX_FAILURES)
+  if (waitForPair > 0) return waitForPair
+  if (await isTrusted(pairKey, ip)) return 0
+  return reserveAttempt(attemptKey(email, ANY_IP), MAX_FAILURES_PER_EMAIL)
+}
+
+/** An address counts as known for 30 days after its last successful sign-in; an unknown address never does. */
+async function isTrusted(pairKey: string, ip: string): Promise<boolean> {
+  if (ip === UNKNOWN_IP) return false
+  const row = await db.query.trustedSignIn.findFirst({ where: { key: pairKey }, columns: { lastSuccessAt: true } })
+  return !!row && Date.now() - row.lastSuccessAt.getTime() < TRUST_DAYS * 24 * 60 * 60 * 1000
+}
+
+export async function recordSuccess(email: string, ip: string): Promise<void> {
+  const pairKey = attemptKey(email, ip)
+  await db.transaction(async (tx) => {
+    await tx.delete(signInAttempt).where(eq(signInAttempt.key, pairKey))
+    if (ip === UNKNOWN_IP) return
+    await tx
+      .insert(trustedSignIn)
+      .values({ key: pairKey, lastSuccessAt: new Date() })
+      .onConflictDoUpdate({ target: trustedSignIn.key, set: { lastSuccessAt: sql`now()` } })
+  })
 }
 
 /**
@@ -30,7 +55,7 @@ export function attemptKeys(email: string, ip: string): { key: string; max: numb
  * minutes the key is blocked for (0 = go ahead). Reserving first means parallel requests cannot
  * all slip in under the limit. A successful sign-in clears the count again.
  */
-export async function reserveAttempt(key: string, max: number, now = new Date()): Promise<number> {
+async function reserveAttempt(key: string, max: number, now = new Date()): Promise<number> {
   const expired = sql`${signInAttempt.windowStart} < now() - make_interval(mins => ${WINDOW_MINUTES})`
   const [row] = await db
     .insert(signInAttempt)
@@ -49,6 +74,7 @@ export async function reserveAttempt(key: string, max: number, now = new Date())
   return Math.max(1, Math.ceil((unblockAt - now.getTime()) / 60_000))
 }
 
-export async function clearFailures(key: string): Promise<void> {
-  await db.delete(signInAttempt).where(eq(signInAttempt.key, key))
+/** After a password change or when an account is disabled, its known addresses must earn trust again. */
+export async function forgetTrustedAddresses(tx: Tx, email: string): Promise<void> {
+  await tx.delete(trustedSignIn).where(sql`starts_with(${trustedSignIn.key}, ${attemptKey(email, '')})`)
 }
