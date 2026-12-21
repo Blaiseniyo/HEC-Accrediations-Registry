@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream'
+import { inflateRawSync } from 'node:zlib'
 import ExcelJS from 'exceljs'
 import type { Cell } from './check'
 
@@ -16,28 +17,43 @@ export const IMPORT_MAX_COLUMNS = 200
 export class SheetTooLargeError extends Error {}
 
 /**
- * Sum of the uncompressed sizes an .xlsx (a ZIP) declares in its central directory, read before unzipping.
- * Returns null when the directory cannot be read or uses ZIP64 (never needed by a real 10 MB workbook).
+ * Inflates every entry of an .xlsx (a ZIP) with a hard output limit, before ExcelJS unzips it, so a small
+ * file that expands enormously is refused. Sizes the file declares are not trusted: the real output is
+ * counted. Returns the total, or null when the file is not a readable ZIP or passes the limit.
  */
-export function declaredUnzippedSize(bytes: Uint8Array): number | null {
+export function unzippedSizeWithin(bytes: Uint8Array, limit: number): number | null {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const u16 = (at: number) => view.getUint16(at, true)
+  const u32 = (at: number) => view.getUint32(at, true)
   // The end-of-central-directory record is in the last 22 bytes plus an optional comment of up to 64 KB.
-  for (let at = bytes.length - 22; at >= Math.max(0, bytes.length - 22 - 0xffff); at--) {
-    if (view.getUint32(at, true) !== 0x06054b50) continue
-    const entries = view.getUint16(at + 10, true)
-    let entry = view.getUint32(at + 16, true)
-    let total = 0
-    for (let i = 0; i < entries; i++) {
-      if (entry + 46 > bytes.length || view.getUint32(entry, true) !== 0x02014b50) return null
-      const size = view.getUint32(entry + 24, true)
-      if (size === 0xffffffff) return null
-      total += size
-      entry +=
-        46 + view.getUint16(entry + 28, true) + view.getUint16(entry + 30, true) + view.getUint16(entry + 32, true)
+  let end = -1
+  for (let at = bytes.length - 22; at >= Math.max(0, bytes.length - 22 - 0xffff); at--)
+    if (u32(at) === 0x06054b50) {
+      end = at
+      break
     }
-    return total
+  if (end === -1) return null
+  let entry = u32(end + 16)
+  let total = 0
+  try {
+    for (let i = 0; i < u16(end + 10); i++) {
+      if (entry + 46 > bytes.length || u32(entry) !== 0x02014b50) return null
+      const method = u16(entry + 10)
+      const compressedSize = u32(entry + 20)
+      const local = u32(entry + 42)
+      if (local + 30 > bytes.length || u32(local) !== 0x04034b50) return null
+      const start = local + 30 + u16(local + 26) + u16(local + 28)
+      const data = bytes.subarray(start, start + compressedSize)
+      if (method === 0) total += data.length
+      else if (method === 8) total += inflateRawSync(data, { maxOutputLength: Math.max(1, limit - total + 1) }).length
+      else return null
+      if (total > limit) return null
+      entry += 46 + u16(entry + 28) + u16(entry + 30) + u16(entry + 32)
+    }
+  } catch {
+    return null // corrupt data, or the output limit was passed while inflating
   }
-  return null
+  return total
 }
 
 export const importFileType = (fileName: string): 'xlsx' | 'csv' | null => {
@@ -59,22 +75,25 @@ function plain(value: ExcelJS.CellValue): Cell {
 export async function readSheet(bytes: Uint8Array, type: 'xlsx' | 'csv'): Promise<Sheet> {
   const workbook = new ExcelJS.Workbook()
   if (type === 'csv') {
+    // Line breaks may be LF, CRLF or a lone CR; each counts once.
     let lines = 0
-    for (const byte of bytes) if (byte === 0x0a) lines++
+    bytes.forEach((byte, i) => {
+      if (byte === 0x0a || (byte === 0x0d && bytes[i + 1] !== 0x0a)) lines++
+    })
     if (lines > IMPORT_MAX_ROWS + 1)
       throw new SheetTooLargeError(`The sheet has more than ${IMPORT_MAX_ROWS} rows. Split it into smaller files.`)
     // Keep CSV cells as text: the checker reads month/day/year dates itself.
     await workbook.csv.read(Readable.from(Buffer.from(bytes)), { map: (value: unknown) => value })
   } else {
-    const unzipped = declaredUnzippedSize(bytes)
-    if (unzipped === null || unzipped > MAX_UNZIPPED_BYTES)
+    if (unzippedSizeWithin(bytes, MAX_UNZIPPED_BYTES) === null)
       throw new SheetTooLargeError('This workbook is too large to import. Split it into smaller files.')
     await workbook.xlsx.load(Buffer.from(bytes) as unknown as ArrayBuffer)
   }
   const sheet = workbook.worksheets[0]
   if (!sheet) return { sheetCount: 0, headers: [], rows: [], firstDataRow: 2 }
 
-  if (sheet.actualRowCount > IMPORT_MAX_ROWS + 1 || sheet.rowCount > IMPORT_MAX_ROWS * 5)
+  // rowCount is the last row number, so empty rows in between count too: the grid below has that many rows.
+  if (sheet.rowCount > IMPORT_MAX_ROWS + 10)
     throw new SheetTooLargeError(`The sheet has more than ${IMPORT_MAX_ROWS} rows. Split it into smaller files.`)
   const grid: Cell[][] = []
   sheet.eachRow((row, rowNumber) => {

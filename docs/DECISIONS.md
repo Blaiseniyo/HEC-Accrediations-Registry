@@ -226,7 +226,8 @@ ISO `date` values; date pickers and the Excel import are unaffected.
   added twice when the same file is imported again. Audit entries use action `import` and the file name, so the
   history shows "Imported from <file>". A database refusal (e.g. an acronym already used by another
   institution) rolls everything back, records the batch as failed and says "Nothing was imported."
-- Size limits beyond the 10 MB upload: an .xlsx may declare at most 100 MB uncompressed (read from its ZIP
-  directory before unzipping); a sheet may have at most 20,000 rows and 200 columns (security review finding).
+- Size limits beyond the 10 MB upload: an .xlsx may inflate to at most 100 MB (each entry is inflated with a
+  hard output limit before ExcelJS reads the file; declared sizes are not trusted); a sheet may have at most
+  20,000 rows (by last row number; CSV line breaks LF, CRLF or CR) and 200 columns (security review findings).
 - The `validated` batch status is not used: batches are recorded when imported (committed) or failed.
 - "Past imports" (last 20) is shown to everyone who can view Import data; the wizard needs edit.
