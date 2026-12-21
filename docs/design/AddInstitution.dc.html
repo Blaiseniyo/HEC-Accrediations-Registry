@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add institution</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#f6f8f9}
+a{color:#016b85}a:hover{color:#014f62}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#016b85;box-shadow:0 0 0 3px rgba(1,107,133,.18)}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{text-align:left;font-weight:500;color:#64748b;font-size:13px;padding:10px 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc}
+.t td{padding:12px 16px;border-bottom:1px solid #eef2f5;vertical-align:middle}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t tbody th{border-bottom:1px solid #eef2f5;background:transparent;padding:12px 16px;color:#0f172a;font-size:14px}
+.t tbody tr{cursor:pointer}
+.t tbody tr:hover td,.t tbody tr:hover th{background:#f2f8fa}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
+  <aside style="flex: 1 1 240px; max-width: 260px; background: #ffffff; border-right: 1px solid #e2e8f0; padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 20px">
+      <img src="/_blob/6fc65a19a0210b4048d477941efb9ad3" alt="HEC" style="height: 34px; width: auto">
+      <div><div style="font-size: 14px; font-weight: 600">Accreditation</div><div style="font-size: 12px; color: #64748b">Registry</div></div>
+    </div>
+    <a href="Overview.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; color: #334155"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a>
+    <a href="Institutions.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; background: #e6f1f4; color: #016b85"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></svg>Institutions</a>
+    <div style="font-size: 12px; font-weight: 500; color: #64748b; padding: 16px 10px 4px">Admin</div>
+    <a href="Import.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; color: #334155"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>Import data</a>
+    <a href="Users.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; color: #334155"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users &amp; access</a>
+    <div style="margin-top: auto; border-top: 1px solid #e2e8f0; padding: 14px 8px 0; display: flex; align-items: center; gap: 10px">
+      <div style="width: 32px; height: 32px; border-radius: 999px; background: #e6f1f4; color: #016b85; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">QA</div>
+      <div style="flex: 1"><div style="font-size: 13px; font-weight: 500">Quality Assurance</div><div style="font-size: 12px; color: #64748b">Administrator</div></div>
+      <a href="Main.dc.html" aria-label="Sign out" style="color: #64748b; display: flex"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg></a>
+    </div>
+  </aside>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 40px 48px; box-sizing: border-box">
+    <div style="max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+      <nav aria-label="Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #64748b; flex-wrap: wrap"><a href="Institutions.dc.html" style="color: #64748b; text-decoration: none">Institutions</a><span>/</span><span style="color: #0f172a; font-weight: 500">Add institution</span></nav>
+      <div><h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Add institution</h1><p style="margin: 4px 0 0; font-size: 14px; color: #64748b">Record an accredited higher learning institution. Its programs are added after saving.</p></div>
+      <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Institution</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; margin-top: 18px">
+          <div style="min-width: 0; grid-column: span 2;"><label for="f1" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px">Name of the institution <span style="color: #b91c1c">*</span></label><input id="f1" type="text" placeholder="e.g. University of …" style="width: 100%; height: 40px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; background: #ffffff; color: #0f172a"></div><div style="min-width: 0;"><label for="f2" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px">Acronym</label><input id="f2" type="text" placeholder="e.g. AUCA" style="width: 100%; height: 40px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; background: #ffffff; color: #0f172a"></div><div style="min-width: 0;"><label for="f3" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px">Ownership <span style="color: #b91c1c">*</span></label><select id="f3" style="width: 100%; height: 40px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; background: #ffffff; color: #0f172a"><option value="" selected>Select</option><option>Public</option><option>Private</option></select></div><div style="min-width: 0;"><label for="f4" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px">Main campus</label><input id="f4" type="text" placeholder="District or city" style="width: 100%; height: 40px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; background: #ffffff; color: #0f172a"></div>
+        </div>
+      </section>
+      <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Accreditation and review</h2><p style="margin: 2px 0 0; font-size: 13px; color: #64748b">The next institutional review is calculated, never typed.</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; margin-top: 18px">
+          <div style="min-width: 0;"><label for="f5" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px">Date of institution accreditation <span style="color: #b91c1c">*</span></label><input id="f5" type="date" style="width: 100%; height: 40px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; background: #ffffff; color: #0f172a"></div><div style="min-width: 0;"><label for="f6" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px">Last institutional review date</label><input id="f6" type="date" style="width: 100%; height: 40px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; background: #ffffff; color: #0f172a"><div style="font-size: 12px; color: #64748b; margin-top: 6px; line-height: 1.4">Leave empty if the institution has not been reviewed.</div></div><div style="min-width: 0; grid-column: span 2;"><label for="f7" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px">Next institutional review</label><div id="f7" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; border: 1px dashed #9cc5cf; border-radius: 8px; padding: 8px 12px; background: #f2f8fa; font-size: 14px"><span style="color: #016b85; display: flex"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></span><div><div style="font-weight: 600">Fills in after you enter a date</div><div style="font-size: 12px; color: #475569">Last review date, or accreditation date if none, + 7 years</div></div></div></div>
+        </div>
+      </section>
+      <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Evidence</h2><p style="margin: 2px 0 0; font-size: 13px; color: #64748b">Upload the files and record whether each one is correct.</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; margin-top: 18px">
+          <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 14px"><div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; background: #f8fafc; display: flex; flex-direction: column; gap: 12px">
+            <div style="font-size: 14px; font-weight: 600">Institution accreditation</div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed #cbd5e1; border-radius: 8px; padding: 14px; font-size: 13px; color: #64748b; background: #ffffff"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg><span>Drop the PDF here or <a href="#" style="font-weight: 500">browse</a></span></div>
+            <div role="radiogroup" aria-label="Institution accreditation" style="display: flex; gap: 8px; flex-wrap: wrap"><label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; border: 1px solid #e2e8f0; background: #ffffff; border-radius: 8px; padding: 8px 12px"><span style="width: 16px; height: 16px; border-radius: 999px; border: 1.5px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex: none"></span>Yes</label><label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; border: 1px solid #e2e8f0; background: #ffffff; border-radius: 8px; padding: 8px 12px"><span style="width: 16px; height: 16px; border-radius: 999px; border: 1.5px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex: none"></span>No</label><label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; border: 1px solid #e2e8f0; background: #ffffff; border-radius: 8px; padding: 8px 12px"><span style="width: 16px; height: 16px; border-radius: 999px; border: 1.5px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex: none"></span>Not provided by institution</label></div>
+            <input placeholder="Evidence issue detail (if any)" aria-label="Evidence issue detail" value="" style="width: 100%; height: 40px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; background: #ffffff; color: #0f172a">
+          </div><div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; background: #f8fafc; display: flex; flex-direction: column; gap: 12px">
+            <div style="font-size: 14px; font-weight: 600">Last institutional review</div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed #cbd5e1; border-radius: 8px; padding: 14px; font-size: 13px; color: #64748b; background: #ffffff"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg><span>Drop the PDF here or <a href="#" style="font-weight: 500">browse</a></span></div>
+            <div role="radiogroup" aria-label="Last institutional review" style="display: flex; gap: 8px; flex-wrap: wrap"><label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; border: 1px solid #e2e8f0; background: #ffffff; border-radius: 8px; padding: 8px 12px"><span style="width: 16px; height: 16px; border-radius: 999px; border: 1.5px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex: none"></span>Yes</label><label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; border: 1px solid #e2e8f0; background: #ffffff; border-radius: 8px; padding: 8px 12px"><span style="width: 16px; height: 16px; border-radius: 999px; border: 1.5px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex: none"></span>No</label><label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; border: 1px solid #e2e8f0; background: #ffffff; border-radius: 8px; padding: 8px 12px"><span style="width: 16px; height: 16px; border-radius: 999px; border: 1.5px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex: none"></span>Not provided by institution</label></div>
+            <input placeholder="Evidence issue detail (if any)" aria-label="Evidence issue detail" value="" style="width: 100%; height: 40px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; background: #ffffff; color: #0f172a">
+          </div></div>
+        </div>
+      </section>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; align-items: center; flex-wrap: wrap"><a href="Institutions.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 8px; background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap">Cancel</a><a href="Institution.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 8px; background: #016b85; color: #ffffff; border: 1px solid #016b85; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap">Save institution</a></div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1380}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

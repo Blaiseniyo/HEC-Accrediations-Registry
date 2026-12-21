@@ -1,0 +1,103 @@
+import {
+  CreateBucketCommand,
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadBucketCommand,
+  HeadObjectCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3'
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import { env } from '@/env'
+
+/**
+ * The only module that talks to object storage. It uses the S3 API, so MinIO
+ * can be replaced by any S3-compatible store without touching callers.
+ * The bucket is private: files are only reached through short-lived presigned URLs.
+ */
+
+const PRESIGN_SECONDS = 5 * 60
+
+const client = new S3Client({
+  endpoint: env.S3_ENDPOINT,
+  region: env.S3_REGION,
+  credentials: { accessKeyId: env.S3_ACCESS_KEY, secretAccessKey: env.S3_SECRET_KEY },
+  forcePathStyle: true, // MinIO serves buckets by path, not by subdomain
+})
+
+const bucket = env.S3_BUCKET
+let bucketReady: Promise<void> | undefined
+
+/** Creates the bucket on first use. New S3/MinIO buckets are private by default. */
+export function ensureBucket(): Promise<void> {
+  bucketReady ??= (async () => {
+    try {
+      await client.send(new HeadBucketCommand({ Bucket: bucket }))
+    } catch {
+      await client.send(new CreateBucketCommand({ Bucket: bucket }))
+    }
+  })().catch((error: unknown) => {
+    bucketReady = undefined // allow a retry once storage is reachable
+    throw error
+  })
+  return bucketReady
+}
+
+export async function presignUpload(key: string, contentType: string, sizeBytes: number) {
+  await ensureBucket()
+  const command = new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType, ContentLength: sizeBytes })
+  return getSignedUrl(client, command, { expiresIn: PRESIGN_SECONDS })
+}
+
+export async function presignDownload(key: string, fileName: string) {
+  await ensureBucket()
+  const command = new GetObjectCommand({
+    Bucket: bucket,
+    Key: key,
+    ResponseContentDisposition: `attachment; filename="${fileName.replace(/["\\\r\n]/g, '_')}"`,
+  })
+  return getSignedUrl(client, command, { expiresIn: PRESIGN_SECONDS })
+}
+
+/** Size of a stored object, or null when it does not exist. */
+export async function objectSize(key: string): Promise<number | null> {
+  try {
+    const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }))
+    return head.ContentLength ?? null
+  } catch {
+    return null
+  }
+}
+
+export async function readObject(key: string): Promise<Uint8Array> {
+  const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }))
+  if (!result.Body) throw new Error(`Empty object: ${key}`)
+  return result.Body.transformToByteArray()
+}
+
+export async function putObject(key: string, body: Uint8Array, contentType: string) {
+  await ensureBucket()
+  await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType }))
+}
+
+export async function deleteObject(key: string) {
+  await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }))
+}
+
+export async function* listObjects(prefix: string) {
+  let token: string | undefined
+  do {
+    const page = await client.send(
+      new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: token }),
+    )
+    for (const item of page.Contents ?? []) {
+      if (item.Key) yield { key: item.Key, lastModified: item.LastModified }
+    }
+    token = page.NextContinuationToken
+  } while (token)
+}
+
+export async function checkStorage(): Promise<void> {
+  await ensureBucket()
+}
