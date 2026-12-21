@@ -144,3 +144,15 @@ The design and PRD show dates as "26 Oct 2020". The owner asked for the numeric 
 (e.g. `2020-10-26`, `1980-11-19`) so old accreditation dates cannot be misread. All display goes through
 `formatDate()` in `src/lib/dates.ts`, so screens built later use it automatically. Dates are still stored as
 ISO `date` values; date pickers and the Excel import are unaffected.
+
+## D-011 · Institutions view (feat/04-institutions-view)
+- The institutions list is loaded in one aggregate query and filtered, searched and paged (25) in the browser;
+  HEC has tens of institutions. Filters live in the address so Back keeps them.
+- "Review overdue" tab = the institution's own next institutional review has passed.
+- Programs on an institution are ordered by level, then name (imported rows share a timestamp).
+- Not-approved programs show "—" as next review, as in the design. The design's note about assumed durations
+  is left out: durations are now stored per program.
+- Evidence file names are shown as text; presigned download links come with step 08.
+- Users without programs view see the institution's counts but not its program rows.
+- Placeholder pages (with the right permission checks) stand in for Add/Edit institution, Add/Edit program,
+  Program details and Import until their steps. A shared 404 page was added.

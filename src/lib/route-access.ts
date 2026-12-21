@@ -18,6 +18,11 @@ export function requireView(user: CurrentUser, page: AppPage): void {
   if (!user.access[page].view) throw redirect({ to: '/no-access' })
 }
 
+/** For a route's beforeLoad: forms that change data need edit rights. */
+export function requireEdit(user: CurrentUser, page: AppPage): void {
+  if (!user.access[page].edit) throw redirect({ to: '/no-access' })
+}
+
 /** Where to send a user whose access does not include the Overview. */
 export function landingPath(access: PageAccess): string {
   const page = APP_PAGES.find((p) => access[p].view && pagePaths[p])

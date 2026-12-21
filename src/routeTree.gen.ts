@@ -15,8 +15,16 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppNoAccessRouteImport } from './routes/_app/no-access'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as SetPasswordTokenRouteImport } from './routes/set-password.$token'
+import { Route as AppAdminImportRouteImport } from './routes/_app/admin/import'
 import { Route as AppAdminUsersRouteImport } from './routes/_app/admin/users'
+import { Route as AppInstitutionsIndexRouteImport } from './routes/_app/institutions/index'
+import { Route as AppInstitutionsNewRouteImport } from './routes/_app/institutions/new'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AppInstitutionsIdIndexRouteImport } from './routes/_app/institutions/$id/index'
+import { Route as AppInstitutionsIdEditRouteImport } from './routes/_app/institutions/$id/edit'
+import { Route as AppProgramsIdIndexRouteImport } from './routes/_app/programs/$id/index'
+import { Route as AppProgramsIdEditRouteImport } from './routes/_app/programs/$id/edit'
+import { Route as AppInstitutionsIdProgramsNewRouteImport } from './routes/_app/institutions/$id/programs/new'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -47,9 +55,24 @@ const SetPasswordTokenRoute = SetPasswordTokenRouteImport.update({
   path: '/set-password/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAdminImportRoute = AppAdminImportRouteImport.update({
+  id: '/admin/import',
+  path: '/admin/import',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAdminUsersRoute = AppAdminUsersRouteImport.update({
   id: '/admin/users',
   path: '/admin/users',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInstitutionsIndexRoute = AppInstitutionsIndexRouteImport.update({
+  id: '/institutions/',
+  path: '/institutions/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInstitutionsNewRoute = AppInstitutionsNewRouteImport.update({
+  id: '/institutions/new',
+  path: '/institutions/new',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -57,6 +80,32 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppInstitutionsIdIndexRoute = AppInstitutionsIdIndexRouteImport.update({
+  id: '/institutions/$id/',
+  path: '/institutions/$id/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInstitutionsIdEditRoute = AppInstitutionsIdEditRouteImport.update({
+  id: '/institutions/$id/edit',
+  path: '/institutions/$id/edit',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgramsIdIndexRoute = AppProgramsIdIndexRouteImport.update({
+  id: '/programs/$id/',
+  path: '/programs/$id/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgramsIdEditRoute = AppProgramsIdEditRouteImport.update({
+  id: '/programs/$id/edit',
+  path: '/programs/$id/edit',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInstitutionsIdProgramsNewRoute =
+  AppInstitutionsIdProgramsNewRouteImport.update({
+    id: '/institutions/$id/programs/new',
+    path: '/institutions/$id/programs/new',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -64,8 +113,16 @@ export interface FileRoutesByFullPath {
   '/no-access': typeof AppNoAccessRoute
   '/api/health': typeof ApiHealthRoute
   '/set-password/$token': typeof SetPasswordTokenRoute
+  '/admin/import': typeof AppAdminImportRoute
   '/admin/users': typeof AppAdminUsersRoute
+  '/institutions/new': typeof AppInstitutionsNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/institutions/': typeof AppInstitutionsIndexRoute
+  '/institutions/$id/edit': typeof AppInstitutionsIdEditRoute
+  '/programs/$id/edit': typeof AppProgramsIdEditRoute
+  '/institutions/$id/': typeof AppInstitutionsIdIndexRoute
+  '/programs/$id/': typeof AppProgramsIdIndexRoute
+  '/institutions/$id/programs/new': typeof AppInstitutionsIdProgramsNewRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -73,8 +130,16 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/set-password/$token': typeof SetPasswordTokenRoute
   '/': typeof AppIndexRoute
+  '/admin/import': typeof AppAdminImportRoute
   '/admin/users': typeof AppAdminUsersRoute
+  '/institutions/new': typeof AppInstitutionsNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/institutions': typeof AppInstitutionsIndexRoute
+  '/institutions/$id/edit': typeof AppInstitutionsIdEditRoute
+  '/programs/$id/edit': typeof AppProgramsIdEditRoute
+  '/institutions/$id': typeof AppInstitutionsIdIndexRoute
+  '/programs/$id': typeof AppProgramsIdIndexRoute
+  '/institutions/$id/programs/new': typeof AppInstitutionsIdProgramsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -84,8 +149,16 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/set-password/$token': typeof SetPasswordTokenRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/admin/import': typeof AppAdminImportRoute
   '/_app/admin/users': typeof AppAdminUsersRoute
+  '/_app/institutions/new': typeof AppInstitutionsNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/_app/institutions/': typeof AppInstitutionsIndexRoute
+  '/_app/institutions/$id/edit': typeof AppInstitutionsIdEditRoute
+  '/_app/programs/$id/edit': typeof AppProgramsIdEditRoute
+  '/_app/institutions/$id/': typeof AppInstitutionsIdIndexRoute
+  '/_app/programs/$id/': typeof AppProgramsIdIndexRoute
+  '/_app/institutions/$id/programs/new': typeof AppInstitutionsIdProgramsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -95,8 +168,16 @@ export interface FileRouteTypes {
     | '/no-access'
     | '/api/health'
     | '/set-password/$token'
+    | '/admin/import'
     | '/admin/users'
+    | '/institutions/new'
     | '/api/auth/$'
+    | '/institutions/'
+    | '/institutions/$id/edit'
+    | '/programs/$id/edit'
+    | '/institutions/$id/'
+    | '/programs/$id/'
+    | '/institutions/$id/programs/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -104,8 +185,16 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/set-password/$token'
     | '/'
+    | '/admin/import'
     | '/admin/users'
+    | '/institutions/new'
     | '/api/auth/$'
+    | '/institutions'
+    | '/institutions/$id/edit'
+    | '/programs/$id/edit'
+    | '/institutions/$id'
+    | '/programs/$id'
+    | '/institutions/$id/programs/new'
   id:
     | '__root__'
     | '/_app'
@@ -114,8 +203,16 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/set-password/$token'
     | '/_app/'
+    | '/_app/admin/import'
     | '/_app/admin/users'
+    | '/_app/institutions/new'
     | '/api/auth/$'
+    | '/_app/institutions/'
+    | '/_app/institutions/$id/edit'
+    | '/_app/programs/$id/edit'
+    | '/_app/institutions/$id/'
+    | '/_app/programs/$id/'
+    | '/_app/institutions/$id/programs/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -170,11 +267,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetPasswordTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/admin/import': {
+      id: '/_app/admin/import'
+      path: '/admin/import'
+      fullPath: '/admin/import'
+      preLoaderRoute: typeof AppAdminImportRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/admin/users': {
       id: '/_app/admin/users'
       path: '/admin/users'
       fullPath: '/admin/users'
       preLoaderRoute: typeof AppAdminUsersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/institutions/': {
+      id: '/_app/institutions/'
+      path: '/institutions'
+      fullPath: '/institutions/'
+      preLoaderRoute: typeof AppInstitutionsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/institutions/new': {
+      id: '/_app/institutions/new'
+      path: '/institutions/new'
+      fullPath: '/institutions/new'
+      preLoaderRoute: typeof AppInstitutionsNewRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/auth/$': {
@@ -184,19 +302,70 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/institutions/$id/': {
+      id: '/_app/institutions/$id/'
+      path: '/institutions/$id'
+      fullPath: '/institutions/$id/'
+      preLoaderRoute: typeof AppInstitutionsIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/institutions/$id/edit': {
+      id: '/_app/institutions/$id/edit'
+      path: '/institutions/$id/edit'
+      fullPath: '/institutions/$id/edit'
+      preLoaderRoute: typeof AppInstitutionsIdEditRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/programs/$id/': {
+      id: '/_app/programs/$id/'
+      path: '/programs/$id'
+      fullPath: '/programs/$id/'
+      preLoaderRoute: typeof AppProgramsIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/programs/$id/edit': {
+      id: '/_app/programs/$id/edit'
+      path: '/programs/$id/edit'
+      fullPath: '/programs/$id/edit'
+      preLoaderRoute: typeof AppProgramsIdEditRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/institutions/$id/programs/new': {
+      id: '/_app/institutions/$id/programs/new'
+      path: '/institutions/$id/programs/new'
+      fullPath: '/institutions/$id/programs/new'
+      preLoaderRoute: typeof AppInstitutionsIdProgramsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppNoAccessRoute: typeof AppNoAccessRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppAdminImportRoute: typeof AppAdminImportRoute
   AppAdminUsersRoute: typeof AppAdminUsersRoute
+  AppInstitutionsNewRoute: typeof AppInstitutionsNewRoute
+  AppInstitutionsIndexRoute: typeof AppInstitutionsIndexRoute
+  AppInstitutionsIdEditRoute: typeof AppInstitutionsIdEditRoute
+  AppProgramsIdEditRoute: typeof AppProgramsIdEditRoute
+  AppInstitutionsIdIndexRoute: typeof AppInstitutionsIdIndexRoute
+  AppProgramsIdIndexRoute: typeof AppProgramsIdIndexRoute
+  AppInstitutionsIdProgramsNewRoute: typeof AppInstitutionsIdProgramsNewRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppNoAccessRoute: AppNoAccessRoute,
   AppIndexRoute: AppIndexRoute,
+  AppAdminImportRoute: AppAdminImportRoute,
   AppAdminUsersRoute: AppAdminUsersRoute,
+  AppInstitutionsNewRoute: AppInstitutionsNewRoute,
+  AppInstitutionsIndexRoute: AppInstitutionsIndexRoute,
+  AppInstitutionsIdEditRoute: AppInstitutionsIdEditRoute,
+  AppProgramsIdEditRoute: AppProgramsIdEditRoute,
+  AppInstitutionsIdIndexRoute: AppInstitutionsIdIndexRoute,
+  AppProgramsIdIndexRoute: AppProgramsIdIndexRoute,
+  AppInstitutionsIdProgramsNewRoute: AppInstitutionsIdProgramsNewRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
