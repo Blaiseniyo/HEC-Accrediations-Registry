@@ -17,19 +17,29 @@ TypeScript 7 (required by the PRD) ships a new compiler API that `typescript-esl
 Instead of a docker-compose job running `mc`, `src/lib/storage.ts` creates the private `S3_BUCKET` on first
 use (`ensureBucket`). It works with any S3-compatible store and removes an extra container image.
 
-## D-004 · MinIO image (feat/00-setup) — PENDING OWNER DECISION
-MinIO no longer publishes public Docker images (`minio/minio` on Docker Hub and `quay.io/minio/minio` both
-refuse anonymous pulls). `docker-compose.yml` therefore reads the image from `MINIO_IMAGE` in `.env`.
-Options: a maintained community build (e.g. `pgsty/minio`), building MinIO from its official source, or
-another S3-compatible store. Storage code is S3-only, so any of these works without code changes.
+## D-004 · RustFS instead of MinIO (feat/00-setup) — approved by the project owner
+MinIO no longer publishes public Docker images and its community edition is no longer maintained. Compared
+options (21 Dec 2026): SeaweedFS 4.59, RustFS 1.1.0, Garage 2.6.0. The owner chose **RustFS**
+(`rustfs/rustfs:1.1.0`, Apache 2.0): closest to MinIO (same S3 behaviour, web console), simple to run.
+It reached 1.0 only in Sept 2026, so keep it pinned and read release notes before upgrading. All storage
+calls stay S3-generic in `src/lib/storage.ts`, so SeaweedFS or another S3 store can replace it with
+only `docker-compose.yml`/`.env` changes. The storage keys double as the RustFS admin login.
+`pnpm db:seed` creates the private bucket; `/api/health` only checks it exists.
 
 ## D-005 · Tooling details (feat/00-setup)
 - Import alias `@/` → `src/` (shadcn's default). shadcn's generated components use its official `cn` package.
 - TanStack Table is pinned to 8.21.3 as the PRD asks, although 9.x is now the npm `latest`.
 - Excel handling uses ExcelJS: the `xlsx` (SheetJS) package on npm is frozen at 0.18.5 with known advisories.
 - Database driver: `pg` (node-postgres), shared by Drizzle and Better Auth.
-- Inter is self-hosted through `@fontsource-variable/inter` (no request to Google Fonts from an internal app).
-- Host ports for Postgres and MinIO are configurable in `.env` (`POSTGRES_PORT`, `MINIO_API_PORT`,
-  `MINIO_CONSOLE_PORT`) because 5432 is often already in use on developer machines.
+- Host ports for Postgres and storage are configurable in `.env` (`POSTGRES_PORT`, `STORAGE_API_PORT`,
+  `STORAGE_CONSOLE_PORT`) because 5432 is often already in use on developer machines.
 - Page background is `#f6f8f9` as in the design (the PRD lists `#f8fafc`, which the design uses for table headers).
 - The empty first migration is `src/db/migrations/<timestamp>_init`. Drizzle v1 writes one folder per migration.
+
+## D-006 · IBM Plex Sans and a refined type scale (feat/00-setup) — approved by the project owner
+The design uses Inter with 26px bold page titles and 34px bold figures. After comparing Inter, IBM Plex
+Sans, Public Sans and Geist on the real screens, the owner chose **IBM Plex Sans** (institutional, very
+distinct digits) with a calmer scale: page title 24px semibold (-1.5% tracking), card title 15px
+semibold, stat figure 30px semibold, body 14px, secondary 13px, captions 12px, and tabular figures
+everywhere so dates and counts line up. Weights are limited to 400/500/600. The font is self-hosted
+through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the design are unchanged.

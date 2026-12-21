@@ -12,8 +12,8 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { env } from '@/env'
 
 /**
- * The only module that talks to object storage. It uses the S3 API, so MinIO
- * can be replaced by any S3-compatible store without touching callers.
+ * The only module that talks to object storage. It uses the plain S3 API, so RustFS
+ * (our self-hosted store) can be replaced by any S3-compatible store without touching callers.
  * The bucket is private: files are only reached through short-lived presigned URLs.
  */
 
@@ -23,13 +23,17 @@ const client = new S3Client({
   endpoint: env.S3_ENDPOINT,
   region: env.S3_REGION,
   credentials: { accessKeyId: env.S3_ACCESS_KEY, secretAccessKey: env.S3_SECRET_KEY },
-  forcePathStyle: true, // MinIO serves buckets by path, not by subdomain
+  forcePathStyle: true, // self-hosted stores serve buckets by path, not by subdomain
+  // By default the SDK signs a checksum of the (empty) body into presigned PUT URLs, so
+  // the browser's real upload fails with BadDigest. Only add checksums when S3 requires them.
+  requestChecksumCalculation: 'WHEN_REQUIRED',
+  responseChecksumValidation: 'WHEN_REQUIRED',
 })
 
 const bucket = env.S3_BUCKET
 let bucketReady: Promise<void> | undefined
 
-/** Creates the bucket on first use. New S3/MinIO buckets are private by default. */
+/** Creates the bucket on first use. New S3 buckets are private by default. */
 export function ensureBucket(): Promise<void> {
   bucketReady ??= (async () => {
     try {

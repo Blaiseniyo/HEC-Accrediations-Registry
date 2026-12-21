@@ -55,7 +55,7 @@ export function AppSidebar({ user, canView, onSignOut }: Props) {
           {initials(user.name)}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate font-medium text-[13px]">{user.name}</div>
+          <div className="truncate font-medium text-small">{user.name}</div>
           <div className="text-muted-foreground text-xs">{user.roleLabel}</div>
         </div>
         <button

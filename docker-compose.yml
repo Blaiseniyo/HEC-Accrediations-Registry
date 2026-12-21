@@ -1,4 +1,4 @@
-# Local development services. The app itself runs with `pnpm dev` outside Docker.
+# Local development services: PostgreSQL and RustFS (S3-compatible storage). The app itself runs with `pnpm dev` outside Docker.
 services:
   postgres:
     image: postgres:17-alpine
@@ -17,20 +17,30 @@ services:
       timeout: 3s
       retries: 10
 
-  minio:
-    # MinIO no longer publishes public images; see docs/DECISIONS.md (D-004).
-    image: ${MINIO_IMAGE:?Set MINIO_IMAGE in .env, see docs/DECISIONS.md D-004}
+  storage:
+    # RustFS: S3-compatible object storage (replaces MinIO, see docs/DECISIONS.md D-004)
+    image: rustfs/rustfs:1.1.0
     restart: unless-stopped
-    command: server /data --console-address ":9001"
+    security_opt:
+      - "no-new-privileges:true"
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-hecminio}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-hecminio-secret}
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?Set S3_ACCESS_KEY in .env}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?Set S3_SECRET_KEY in .env}
     ports:
-      - "${MINIO_API_PORT:-9000}:9000"
-      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+      - "${STORAGE_API_PORT:-9000}:9000"
+      - "${STORAGE_CONSOLE_PORT:-9001}:9001"
     volumes:
-      - miniodata:/data
+      - storagedata:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
 volumes:
   pgdata:
-  miniodata:
+  storagedata:

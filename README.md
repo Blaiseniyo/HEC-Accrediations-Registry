@@ -20,18 +20,18 @@ their programs, review dates and evidence, with a dashboard on top.
 cp .env.example .env
 # Edit .env:
 #  - BETTER_AUTH_SECRET: run `openssl rand -base64 32`
-#  - MINIO_IMAGE: the MinIO image to run (see docs/DECISIONS.md, D-004)
-#  - POSTGRES_PORT / MINIO_*_PORT: change them if those ports are already used, and update DATABASE_URL / S3_ENDPOINT
+#  - S3_SECRET_KEY: a strong secret (it is also the storage admin password)
+#  - POSTGRES_PORT / STORAGE_*_PORT: change them if those ports are already used, and update DATABASE_URL / S3_ENDPOINT
 
-docker compose up -d     # PostgreSQL 17 and MinIO
+docker compose up -d     # PostgreSQL 17 and RustFS (S3-compatible storage)
 pnpm install
 pnpm db:migrate
-pnpm db:seed
+pnpm db:seed             # also creates the private evidence bucket
 pnpm dev                 # http://localhost:3000
 ```
 
 Check the services: `curl http://localhost:3000/api/health` should return `{"ok":true,"database":true,"storage":true}`.
-MinIO's console is at http://localhost:9001 (user and password are `S3_ACCESS_KEY` / `S3_SECRET_KEY`).
+The RustFS console is at http://localhost:9001/rustfs/console/ (sign in with `S3_ACCESS_KEY` / `S3_SECRET_KEY`).
 
 ## Scripts
 
