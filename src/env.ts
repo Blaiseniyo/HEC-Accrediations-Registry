@@ -10,6 +10,8 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32, 'must be at least 32 characters'),
   BETTER_AUTH_URL: z.url(),
   S3_ENDPOINT: z.url(),
+  /** Address browsers use for the store, when it differs from S3_ENDPOINT (e.g. behind a proxy). */
+  S3_PUBLIC_ENDPOINT: z.url().optional(),
   S3_REGION: z.string().min(1),
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),

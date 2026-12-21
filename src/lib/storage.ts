@@ -20,16 +20,23 @@ import { env } from '@/env'
 
 const PRESIGN_SECONDS = 5 * 60
 
-const client = new S3Client({
-  endpoint: env.S3_ENDPOINT,
-  region: env.S3_REGION,
-  credentials: { accessKeyId: env.S3_ACCESS_KEY, secretAccessKey: env.S3_SECRET_KEY },
-  forcePathStyle: true, // self-hosted stores serve buckets by path, not by subdomain
-  // By default the SDK signs a checksum of the (empty) body into presigned PUT URLs, so
-  // the browser's real upload fails with BadDigest. Only add checksums when S3 requires them.
-  requestChecksumCalculation: 'WHEN_REQUIRED',
-  responseChecksumValidation: 'WHEN_REQUIRED',
-})
+function storageClient(endpoint: string) {
+  return new S3Client({
+    endpoint,
+    region: env.S3_REGION,
+    credentials: { accessKeyId: env.S3_ACCESS_KEY, secretAccessKey: env.S3_SECRET_KEY },
+    forcePathStyle: true, // self-hosted stores serve buckets by path, not by subdomain
+    // By default the SDK signs a checksum of the (empty) body into presigned PUT URLs, so
+    // the browser's real upload fails with BadDigest. Only add checksums when S3 requires them.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
+  })
+}
+
+const client = storageClient(env.S3_ENDPOINT)
+// Presigned URLs are opened by browsers, which may reach the store at another address than the server does
+// (in Docker, the server uses http://storage:9000). Signing needs no network call.
+const browserClient = env.S3_PUBLIC_ENDPOINT ? storageClient(env.S3_PUBLIC_ENDPOINT) : client
 
 const bucket = env.S3_BUCKET
 let bucketReady: Promise<void> | undefined
@@ -70,7 +77,7 @@ export function ensureBucket(): Promise<void> {
 export async function presignUpload(key: string, contentType: string, sizeBytes: number) {
   await ensureBucket()
   const command = new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType, ContentLength: sizeBytes })
-  return getSignedUrl(client, command, { expiresIn: PRESIGN_SECONDS })
+  return getSignedUrl(browserClient, command, { expiresIn: PRESIGN_SECONDS })
 }
 
 export async function presignDownload(key: string, fileName: string) {
@@ -80,7 +87,7 @@ export async function presignDownload(key: string, fileName: string) {
     Key: key,
     ResponseContentDisposition: `attachment; filename="${fileName.replace(/["\\\r\n]/g, '_')}"`,
   })
-  return getSignedUrl(client, command, { expiresIn: PRESIGN_SECONDS })
+  return getSignedUrl(browserClient, command, { expiresIn: PRESIGN_SECONDS })
 }
 
 /** Size of a stored object, or null when it does not exist. */

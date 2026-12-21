@@ -249,3 +249,17 @@ ISO `date` values; date pickers and the Excel import are unaffected.
   refreshes the figures.
 - `cn` is configured with the app's own text sizes (`text-stat`, `text-small`…); without it, a size class and
   a colour class on one element cancelled out (the red overdue number lost its size).
+
+## D-018 · Production build and deployment (step 11)
+
+- `pnpm build` forces `NODE_ENV=production`: Vite otherwise takes `NODE_ENV=development` from `.env` and emits
+  development JSX, which fails at run time ("jsxDEV is not a function").
+- The runtime image holds only `.output` (the built server bundles its dependencies) and runs as `node`.
+  Migrations and the seed need drizzle-kit and tsx, so a one-off `setup` service runs them from the build stage
+  before the app starts, on every deploy.
+- `S3_PUBLIC_ENDPOINT` (optional): the address browsers use for signed links when it differs from the one the
+  server uses (in Docker the server reaches `http://storage:9000`). Signing needs no network call.
+- Storage and app ports are published on 127.0.0.1 only; a reverse proxy with HTTPS is expected in front.
+  The RustFS console is off in production.
+- The PRD says MinIO; the stack uses RustFS (D-004). Backups cover the database (`pg_dump -Fc`) and the
+  storage volume, taken together (README).
