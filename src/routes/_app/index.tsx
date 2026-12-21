@@ -9,6 +9,7 @@ import { LevelCard, ReviewStatusCard, StatCard } from '@/components/overview/ove
 import { OverviewTable } from '@/components/overview/overview-table'
 import { PageError } from '@/components/page-states'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate } from '@/lib/dates'
 import { saveBase64File, XLSX_TYPE } from '@/lib/download'
 import { landingPath } from '@/lib/route-access'
@@ -24,6 +25,7 @@ export const Route = createFileRoute('/_app/')({
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(overviewQuery),
   head: () => ({ meta: [{ title: 'Overview · Accreditation Registry' }] }),
+  pendingComponent: OverviewPending,
   component: OverviewPage,
   errorComponent: () => (
     <Page>
@@ -76,6 +78,24 @@ function OverviewPage() {
       <p className="m-0 text-muted-foreground text-small">
         Institutional review = accreditation date, or last review date, + 7 years.
       </p>
+    </Page>
+  )
+}
+
+function OverviewPending() {
+  return (
+    <Page>
+      <PageHeader title="Accreditation overview" subtitle=" " />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {['institutions', 'programs', 'overdue', 'evidence'].map((card) => (
+          <Skeleton key={card} className="h-[132px] rounded-xl" />
+        ))}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Skeleton className="h-[264px] rounded-xl" />
+        <Skeleton className="h-[264px] rounded-xl" />
+      </div>
+      <Skeleton className="h-[420px] rounded-xl" />
     </Page>
   )
 }

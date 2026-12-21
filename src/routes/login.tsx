@@ -25,7 +25,7 @@ export const Route = createFileRoute('/login')({
 function SignInPage() {
   const figures = Route.useLoaderData()
   return (
-    <div className="flex min-h-screen flex-wrap bg-white">
+    <main className="flex min-h-screen flex-wrap bg-white">
       <section className="flex flex-[1_1_560px] flex-col justify-between gap-12 bg-primary px-8 py-14 text-white sm:px-16">
         <div className="flex items-center gap-3">
           <div className="flex rounded-[10px] bg-white px-2 py-1.5">
@@ -70,7 +70,7 @@ function SignInPage() {
           </p>
         </div>
       </section>
-    </div>
+    </main>
   )
 }
 

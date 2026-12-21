@@ -263,3 +263,12 @@ ISO `date` values; date pickers and the Excel import are unaffected.
   The RustFS console is off in production.
 - The PRD says MinIO; the stack uses RustFS (D-004). Backups cover the database (`pg_dump -Fc`) and the
   storage volume, taken together (README).
+
+## D-019 · Accessibility and page states (step 11)
+
+- Checked every screen with axe-core 4.11 (WCAG 2.0/2.1 A and AA plus best practices), the engine behind the
+  Lighthouse accessibility score, as an editor, the clerk, the admin and signed out: no violations remain.
+- The secondary text colour is `#5f6d84` instead of the design's `#64748b`: the design's grey reached only
+  4.46:1 on the page background (#f6f8f9), under the 4.5:1 minimum. The difference is barely visible.
+- The sign-in and set-password pages are wrapped in `<main>` (the signed-in shell already had one).
+- The Overview has a loading skeleton like the other pages; the unused "coming soon" placeholder is removed.

@@ -29,7 +29,7 @@
   --secondary: #f1f5f9;
   --secondary-foreground: #334155;
   --muted: #f8fafc;
-  --muted-foreground: #64748b;
+  --muted-foreground: #5f6d84; /* the design's #64748b, darkened to reach 4.5:1 on the page background */
   --accent: #f2f8fa;
   --accent-foreground: #0f172a;
 

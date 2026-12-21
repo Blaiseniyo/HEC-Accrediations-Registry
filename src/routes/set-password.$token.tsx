@@ -20,7 +20,7 @@ export const Route = createFileRoute('/set-password/$token')({
 function SetPasswordPage() {
   const info = Route.useLoaderData()
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6 py-14">
+    <main className="flex min-h-screen items-center justify-center bg-background px-6 py-14">
       <div className="w-full max-w-[400px] rounded-[14px] border bg-card p-9 shadow-[0_1px_3px_rgba(15,23,42,.06)]">
         <img
           src="/hec-logo-full.png"
@@ -49,7 +49,7 @@ function SetPasswordPage() {
           </div>
         )}
       </div>
-    </div>
+    </main>
   )
 }
 
