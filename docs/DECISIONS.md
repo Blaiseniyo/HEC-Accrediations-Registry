@@ -62,7 +62,8 @@ through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the
 - **Client IP** is read only from `X-Real-IP`. `X-Forwarded-For` can be written by the client, so it is
   ignored. In production the reverse proxy must overwrite `X-Real-IP` with the connecting address (README).
 - **Post-sign-in redirect** is parsed with `new URL()` the way a browser does and must stay on our origin,
-  so tricks such as `/\t/evil.example` (browsers drop the tab) fall back to `/`.
+  so tricks such as `/\t/evil.example` (browsers drop the tab) or `/.//evil.example`
+  (collapses to `//evil.example`) fall back to `/`.
 - **Messages.** Unknown email and wrong password both show "Email or password is incorrect." A disabled
   user with the right password sees "Your account is disabled. Contact the ICT unit." (they already proved
   the password, so this reveals nothing).
