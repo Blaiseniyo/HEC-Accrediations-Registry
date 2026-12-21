@@ -26,7 +26,7 @@ cp .env.example .env
 docker compose up -d     # PostgreSQL 17 and RustFS (S3-compatible storage)
 pnpm install
 pnpm db:migrate
-pnpm db:seed             # also creates the private evidence bucket
+pnpm db:seed             # creates the evidence bucket and the first admin (SEED_ADMIN_* in .env)
 pnpm dev                 # http://localhost:3000
 ```
 

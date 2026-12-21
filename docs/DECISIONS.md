@@ -43,3 +43,28 @@ distinct digits) with a calmer scale: page title 24px semibold (-1.5% tracking),
 semibold, stat figure 30px semibold, body 14px, secondary 13px, captions 12px, and tabular figures
 everywhere so dates and counts line up. Weights are limited to 400/500/600. The font is self-hosted
 through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the design are unchanged.
+
+## D-007 · Sign-in, sessions and their limits (feat/01-auth)
+- **Session length.** Better Auth makes "not remembered" sessions last one day. A `session.create.before`
+  hook shortens them to the PRD's **8 hours**; "Keep me signed in" keeps the 30-day session, which slides
+  forward once a day while in use. No session cookie cache, so a revoked or disabled user is out on the
+  next request.
+- **Rate limit.** Better Auth's built-in limiter counts requests per IP and path, not failures per account.
+  `src/lib/sign-in-limit.ts` counts **failed** attempts per email + IP in the `sign_in_attempt` table (one
+  atomic upsert per failure, so parallel requests cannot slip through). The 6th attempt within 15 minutes of
+  the first failure is refused with "Too many failed sign-in attempts. Try again in N minutes."; a successful
+  sign-in clears the counter.
+- **Messages.** Unknown email and wrong password both show "Email or password is incorrect." A disabled
+  user with the right password sees "Your account is disabled. Contact the ICT unit." (they already proved
+  the password, so this reveals nothing).
+- **Unused endpoints switched off:** sign-up, update/delete user, change email, password-reset request.
+  Accounts and passwords are managed by administrators (feat/02).
+- **"Forgot password?"** in the design has no target; it reveals "Contact the ICT unit to reset your password."
+- **Pages are sent with `Cache-Control: no-store`**, so after sign-out the Back button cannot show cached
+  records. Cross-site POSTs are refused by TanStack Start's CSRF middleware.
+- **Sign-in page figures** are public aggregate counts. They show 0 until institutions and programs exist
+  (feat/03, feat/10).
+- **No dark theme:** the `dark:` variant applies only under a `.dark` class, so shadcn inputs no longer turn
+  grey on machines set to dark mode.
+- First administrator: `pnpm db:seed` creates it from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` (name
+  "System Administrator"); it does nothing if that email already exists.

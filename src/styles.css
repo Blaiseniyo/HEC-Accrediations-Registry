@@ -2,6 +2,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* No dark theme (out of scope): `dark:` styles in shadcn components apply only under a .dark class we never set. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * HEC theme. Colours come from the approved design canvas (docs/design).
  * shadcn components read the semantic variables; the extra soft/status tokens cover
