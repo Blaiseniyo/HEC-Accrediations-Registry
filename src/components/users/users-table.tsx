@@ -1,6 +1,7 @@
-import { Pencil, Search } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { initials } from '@/components/layout/app-sidebar'
+import { SearchBox } from '@/components/search-box'
 import { type PillTone, StatusPill } from '@/components/status-pill'
 import { accessSummary, roleLabels, type UserRole } from '@/lib/roles'
 import type { UserRow } from '@/server/users'
@@ -31,17 +32,7 @@ export function UsersTable({ users, selectedId, onEdit }: Props) {
             {withAccess} {withAccess === 1 ? 'person has' : 'people have'} access
           </p>
         </div>
-        <label className="flex h-9 w-[220px] items-center gap-2 rounded-lg border border-input px-2.5 text-muted-foreground">
-          <Search className="size-4 shrink-0" aria-hidden="true" />
-          <input
-            type="search"
-            placeholder="Search users"
-            aria-label="Search users"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full border-0 bg-transparent text-foreground text-sm outline-none"
-          />
-        </label>
+        <SearchBox label="Search users" value={search} onChange={setSearch} className="w-[220px]" />
       </div>
       <div className="overflow-x-auto">
         <table className="data-table">

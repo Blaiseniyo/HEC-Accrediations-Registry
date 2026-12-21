@@ -9,6 +9,13 @@ export const verdictLabels: Record<EvidenceVerdict, string> = {
   not_provided: 'Not provided by institution',
 }
 
+/** Shorter wording for badges and table cells, as in the design. */
+export const verdictShortLabels: Record<EvidenceVerdict, string> = {
+  yes: 'Yes',
+  no: 'No',
+  not_provided: 'Not provided',
+}
+
 export const EVIDENCE_KINDS = [
   'institution_accreditation',
   'institution_last_review',
