@@ -4,6 +4,7 @@ import { and, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 import { db, type Tx } from '@/db'
 import { writeAudit } from '@/db/audit'
+import { uniqueViolation } from '@/db/errors'
 import { evidenceFile, institution, program } from '@/db/schema'
 import { AccessError, loadCurrentUser, requirePage } from '@/lib/access'
 import { type ActionResult, refuse } from '@/lib/action-result'
@@ -75,41 +76,48 @@ export const confirmEvidenceUpload = createServerFn({ method: 'POST' })
     }
 
     const sha256 = createHash('sha256').update(bytes).digest('hex')
-    // Store the checked bytes under a key no browser can write to: the pending copy can still be overwritten
-    // until its upload URL expires, so it is never the one recorded.
-    await putObject(key, bytes, 'application/pdf')
-    await deleteObject(pendingKey)
     const forInstitution = isInstitutionEvidence(data.kind)
     const ownerColumn = forInstitution ? evidenceFile.institutionId : evidenceFile.programId
-    return db.transaction(async (tx) => {
-      if (!(await ownerIsLive(tx, data.kind, data.ownerId))) return removed()
-      // The replaced file stays in storage and in the table, marked as no longer current.
-      const [previous] = await tx
-        .update(evidenceFile)
-        .set({ isCurrent: false })
-        .where(and(eq(ownerColumn, data.ownerId), eq(evidenceFile.kind, data.kind), eq(evidenceFile.isCurrent, true)))
-        .returning({ fileName: evidenceFile.fileName })
-      await tx.insert(evidenceFile).values({
-        id: data.fileId,
-        institutionId: forInstitution ? data.ownerId : null,
-        programId: forInstitution ? null : data.ownerId,
-        kind: data.kind,
-        objectKey: key,
-        fileName: data.fileName,
-        mimeType: 'application/pdf',
-        sizeBytes: size,
-        sha256,
-        uploadedBy: actor.id,
+    try {
+      const result = await db.transaction(async (tx) => {
+        if (!(await ownerIsLive(tx, data.kind, data.ownerId))) return removed()
+        // The replaced file stays in storage and in the table, marked as no longer current.
+        const [previous] = await tx
+          .update(evidenceFile)
+          .set({ isCurrent: false })
+          .where(and(eq(ownerColumn, data.ownerId), eq(evidenceFile.kind, data.kind), eq(evidenceFile.isCurrent, true)))
+          .returning({ fileName: evidenceFile.fileName })
+        // Inserting the row claims the file id: a second confirm of the same upload fails here, before writing.
+        await tx.insert(evidenceFile).values({
+          id: data.fileId,
+          institutionId: forInstitution ? data.ownerId : null,
+          programId: forInstitution ? null : data.ownerId,
+          kind: data.kind,
+          objectKey: key,
+          fileName: data.fileName,
+          mimeType: 'application/pdf',
+          sizeBytes: size,
+          sha256,
+          uploadedBy: actor.id,
+        })
+        await writeAudit(tx, {
+          entityType: forInstitution ? 'institution' : 'program',
+          entityId: data.ownerId,
+          action: 'update',
+          changes: { [data.kind]: { from: previous?.fileName ?? null, to: data.fileName } },
+          actorId: actor.id,
+        })
+        // Store the checked bytes under a key no browser can write to. The pending copy can still be
+        // overwritten until its upload URL expires, so it is never the one recorded.
+        await putObject(key, bytes, 'application/pdf')
+        return { ok: true } as const
       })
-      await writeAudit(tx, {
-        entityType: forInstitution ? 'institution' : 'program',
-        entityId: data.ownerId,
-        action: 'update',
-        changes: { [data.kind]: { from: previous?.fileName ?? null, to: data.fileName } },
-        actorId: actor.id,
-      })
-      return { ok: true } as const
-    })
+      if (result.ok) await deleteObject(pendingKey)
+      return result
+    } catch (error) {
+      if (uniqueViolation(error) === 'evidence_files_pkey') return { ok: true } // already recorded by a parallel call
+      throw error
+    }
   })
 
 /** A 5-minute download link, for anyone who can view the record the file belongs to. */
