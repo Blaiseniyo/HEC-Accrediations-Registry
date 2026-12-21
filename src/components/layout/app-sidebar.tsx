@@ -76,7 +76,7 @@ function NavLink({ item }: { item: NavItem }) {
   return (
     <Link
       to={item.to}
-      activeOptions={{ exact: item.to === '/' }}
+      activeOptions={{ exact: item.to === '/', includeSearch: false }}
       className="flex items-center gap-2.5 rounded-lg px-2.5 py-[9px] font-medium text-sidebar-foreground text-sm no-underline hover:bg-accent hover:text-foreground data-[status=active]:bg-primary-soft data-[status=active]:text-primary"
     >
       <Icon className="size-4" />

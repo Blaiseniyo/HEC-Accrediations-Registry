@@ -26,12 +26,18 @@ cp .env.example .env
 docker compose up -d     # PostgreSQL 17 and RustFS (S3-compatible storage)
 pnpm install
 pnpm db:migrate
-pnpm db:seed             # also creates the private evidence bucket
+pnpm db:seed             # creates the evidence bucket and the first admin (SEED_ADMIN_* in .env)
 pnpm dev                 # http://localhost:3000
 ```
 
 Check the services: `curl http://localhost:3000/api/health` should return `{"ok":true,"database":true,"storage":true}`.
 The RustFS console is at http://localhost:9001/rustfs/console/ (sign in with `S3_ACCESS_KEY` / `S3_SECRET_KEY`).
+
+## Deployment notes
+
+Run the app behind a reverse proxy that **overwrites** `X-Real-IP` with the client address
+(nginx: `proxy_set_header X-Real-IP $remote_addr;`). The sign-in limit keys on it; without it every
+request counts as one unknown address, which still works but is stricter.
 
 ## Scripts
 
