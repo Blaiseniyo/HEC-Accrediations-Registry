@@ -75,7 +75,7 @@ src/
   lib/validate.ts      `validated(schema)` for server function input (answers 400)
   lib/validation/      Zod schemas shared by forms and server functions
   lib/storage.ts       all object-storage access
-  lib/dates.ts         date formatting ("26 Oct 2020"), ISO helpers, `todayIso()` (Kigali date)
+  lib/dates.ts         date formatting ("2020-10-26"), ISO helpers, `todayIso()` (Kigali date)
   components/ui/       shadcn components (generated; edit only when necessary)
   components/          app components, grouped by feature
   env.ts               validated server environment; server-only
@@ -133,7 +133,8 @@ If a feature cannot be built as specified, stop and explain why in the PR instea
 - TypeScript strict; no `any`, no non-null assertions (`!`). Handle `undefined` from indexed access.
 - Server-only modules (`env.ts`, `db/`, `storage.ts`) must never be imported from client code; reach them
   through server functions.
-- Dates: store ISO `date` strings (`YYYY-MM-DD`); display with `formatDate()` as `26 Oct 2020`.
+- Dates: store ISO `date` strings (`YYYY-MM-DD`); display with `formatDate()` as `2020-10-26`
+  (the owner chose this over the design's "26 Oct 2020"; see D-010).
 - Typography: IBM Plex Sans, tabular figures everywhere. Use the type-scale utilities: `text-page-title`
   (24px), `text-card-title` (15px), `text-stat` (30px), `text-sm` body (14px), `text-small` secondary (13px),
   `text-xs` captions (12px). Weights 400/500/600 only; no bold 700 in the app UI.

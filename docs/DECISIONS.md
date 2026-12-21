@@ -138,3 +138,9 @@ through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the
 - The sign-in page figures are now real counts (non-deleted institutions and programs; programs overdue).
 - Tests that need the database (`tests/review-sql.test.ts`) read `.env` and are skipped when no
   `DATABASE_URL` is set.
+
+## D-010 · Dates shown as YYYY-MM-DD — decided by the project owner
+The design and PRD show dates as "26 Oct 2020". The owner asked for the numeric format; with a four-digit year
+(e.g. `2020-10-26`, `1980-11-19`) so old accreditation dates cannot be misread. All display goes through
+`formatDate()` in `src/lib/dates.ts`, so screens built later use it automatically. Dates are still stored as
+ISO `date` values; date pickers and the Excel import are unaffected.
