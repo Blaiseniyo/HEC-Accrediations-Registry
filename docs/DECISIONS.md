@@ -54,8 +54,10 @@ through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the
   from any IP, so rotating addresses does not help, both within 15 minutes of the first. Each attempt is
   reserved with one atomic upsert **before** the password is checked, so parallel requests cannot slip past.
   A blocked attempt gets "Too many failed sign-in attempts. Try again in N minutes."
-- **No lock-out of staff by outsiders.** An address that has signed in to an account before
-  (`trusted_sign_in`) skips the per-email limit, so staff on their usual network can always sign in. A
+- **No lock-out of staff by outsiders.** An address that signed in to an account in the last 30 days
+  (`trusted_sign_in`) skips the per-email limit (the 5-per-address limit still applies); an unknown address
+  (no `X-Real-IP`) is never trusted. Feat/02 must clear an account's entries when its password is reset or
+  it is disabled, so staff on their usual network can always sign in. A
   success clears only its own email + IP counter; the per-email counter expires on its own, so a real
   sign-in does not give an attacker fresh guesses. Only a staff member on a brand-new address can be held
   up, for at most 15 minutes, during an attack on their account.

@@ -6,8 +6,8 @@ import { signInAttempt, trustedSignIn } from '@/db/schema'
  * Sign-in rate limit (PRD §6), stored in Postgres so it holds across restarts and instances.
  * - 5 attempts per email + IP within 15 minutes of the first (the PRD rule).
  * - 20 attempts per email from any IP, so rotating addresses does not help an attacker.
- *   An address that has signed in to that account before is exempt, so an outsider
- *   cannot lock staff out from their usual network.
+ *   An address that signed in to that account in the last 30 days is exempt (the 5-per-address
+ *   limit still applies), so an outsider cannot lock staff out from their usual network.
  * A successful sign-in clears its email + IP counter and marks the address as known. The
  * per-email counter is left to expire, so a real sign-in does not hand an attacker new guesses.
  */
@@ -15,6 +15,8 @@ export const MAX_FAILURES = 5
 export const MAX_FAILURES_PER_EMAIL = 20
 export const WINDOW_MINUTES = 15
 const ANY_IP = '*'
+export const UNKNOWN_IP = 'unknown'
+const TRUST_DAYS = 30
 
 export function attemptKey(email: string, ip: string): string {
   return `${email.trim().toLowerCase()}|${ip}`
@@ -25,15 +27,22 @@ export async function checkAttempt(email: string, ip: string): Promise<number> {
   const pairKey = attemptKey(email, ip)
   const waitForPair = await reserveAttempt(pairKey, MAX_FAILURES)
   if (waitForPair > 0) return waitForPair
-  const known = await db.query.trustedSignIn.findFirst({ where: { key: pairKey }, columns: { key: true } })
-  if (known) return 0
+  if (await isTrusted(pairKey, ip)) return 0
   return reserveAttempt(attemptKey(email, ANY_IP), MAX_FAILURES_PER_EMAIL)
+}
+
+/** An address counts as known for 30 days after its last successful sign-in; an unknown address never does. */
+async function isTrusted(pairKey: string, ip: string): Promise<boolean> {
+  if (ip === UNKNOWN_IP) return false
+  const row = await db.query.trustedSignIn.findFirst({ where: { key: pairKey }, columns: { lastSuccessAt: true } })
+  return !!row && Date.now() - row.lastSuccessAt.getTime() < TRUST_DAYS * 24 * 60 * 60 * 1000
 }
 
 export async function recordSuccess(email: string, ip: string): Promise<void> {
   const pairKey = attemptKey(email, ip)
   await db.transaction(async (tx) => {
     await tx.delete(signInAttempt).where(eq(signInAttempt.key, pairKey))
+    if (ip === UNKNOWN_IP) return
     await tx
       .insert(trustedSignIn)
       .values({ key: pairKey, lastSuccessAt: new Date() })
