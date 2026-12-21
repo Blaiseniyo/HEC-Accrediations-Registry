@@ -55,7 +55,7 @@ through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the
   attempt is reserved with one atomic upsert **before** the password is checked, so parallel requests cannot
   slip past the limit; a successful sign-in clears both counters. A blocked attempt gets "Too many failed
   sign-in attempts. Try again in N minutes." Trade-off: someone who knows a staff email can lock that account
-  out for 15 minutes; acceptable for an internal tool, and admins can see it in the table.
+  out for 15 minutes; acceptable for an internal tool, and it clears itself after 15 minutes.
 - **Client IP** is read only from `X-Real-IP`. `X-Forwarded-For` can be written by the client, so it is
   ignored. In production the reverse proxy must overwrite `X-Real-IP` with the connecting address (README).
 - **Post-sign-in redirect** is parsed with `new URL()` the way a browser does and must stay on our origin,
