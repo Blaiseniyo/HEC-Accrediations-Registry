@@ -111,3 +111,30 @@ through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the
   user row is ever removed, so history is kept.
 - Development test users (PRD §8) share the printed password `registry-test-2026`; they are never created when
   `NODE_ENV=production`.
+
+## D-009 · Core schema and review rules (feat/03-core-schema)
+- **Next review dates are generated columns**, as the PRD prefers; Postgres accepted both expressions. They are
+  built from the same constants as `src/lib/review.ts`, and a test compares them with the TypeScript functions
+  for every seeded record.
+- **"Today" is the date in Kigali** (`todayIso()` in `src/lib/dates.ts`), so a server on UTC does not show
+  yesterday's statuses between 00:00 and 02:00. SQL status helpers take that date as a parameter, so the
+  database and the app always judge against the same day.
+- **Due within 12 months** means from today up to, but not including, the same date next year. A review due
+  today is "Due within 12 months"; a review due yesterday is "Overdue".
+- A not-approved program still has a calculated next review date; its status is "Not approved" whatever the
+  date says, as PRD §5 orders the rules.
+- **Evidence verdicts may be empty** (null = not recorded yet); the database allows it, the forms decide later.
+- **Placeholder institutions** have the main campus "sample", which is what the design shows on their line
+  ("AIT · Public · sample"). There is no extra column for it.
+- **AUCA in the development seed** uses the 18 programs shown in the approved design (PRD §8 asks for AUCA
+  "typed from the template's structure"). They are already in the repository as part of the design files and
+  are created only when `NODE_ENV` is not production. The real spreadsheet is still never committed.
+- **Sample program dates are set relative to the day the seed runs**, so every review status (and the design's
+  overdue counts per institution) appears whenever the database is reset. Seed data is setup, not user
+  changes, so it is not written to the audit log.
+- Evidence files point to their institution or program with `on delete restrict` (records are only soft
+  deleted). Storage keys are `programs/<id>/evidence_1/<file id>.pdf` and the like (`src/lib/evidence.ts`).
+- `import_batches` also gets `updated_at`, like every other table (PRD §4).
+- The sign-in page figures are now real counts (non-deleted institutions and programs; programs overdue).
+- Tests that need the database (`tests/review-sql.test.ts`) read `.env` and are skipped when no
+  `DATABASE_URL` is set.

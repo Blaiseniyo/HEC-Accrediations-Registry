@@ -39,5 +39,5 @@ export const auditLog = snakeCase.table(
     actorId: uuid().references(() => user.id, { onDelete: 'set null' }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index().on(t.entityType, t.entityId)],
+  (t) => [index('audit_log_entity_index').on(t.entityType, t.entityId, t.createdAt.desc())],
 )

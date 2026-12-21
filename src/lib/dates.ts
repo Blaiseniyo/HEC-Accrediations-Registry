@@ -14,6 +14,9 @@ export function toIsoDate(date: Date): IsoDate {
   return format(date, 'yyyy-MM-dd')
 }
 
-export function todayIso(): IsoDate {
-  return toIsoDate(new Date())
+const kigaliDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Kigali' }) // en-CA formats as YYYY-MM-DD
+
+/** Today's date in Rwanda, whatever time zone the server or browser runs in. */
+export function todayIso(now = new Date()): IsoDate {
+  return kigaliDate.format(now)
 }
