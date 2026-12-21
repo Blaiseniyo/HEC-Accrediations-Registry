@@ -1,17 +1,18 @@
 import { createServerFn } from '@tanstack/react-start'
-import { and, asc, eq, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm'
 import { db, type Tx } from '@/db'
 import { created, diff, writeAudit } from '@/db/audit'
 import { uniqueViolation } from '@/db/errors'
 import { loadHistory } from '@/db/history'
-import { evidenceFile, institution, program, qualificationLevel } from '@/db/schema'
+import { evidenceFile, institution, program, programComment, qualificationLevel, user } from '@/db/schema'
 import { requirePage } from '@/lib/access'
 import { type ActionResult, refuse } from '@/lib/action-result'
 import { todayIso } from '@/lib/dates'
 import type { EvidenceKind } from '@/lib/evidence'
 import { programStatusSql } from '@/lib/review'
 import { validated } from '@/lib/validate'
-import { type ProgramInput, programSchema, updateProgramSchema } from '@/lib/validation/programs'
+import { newCommentSchema } from '@/lib/validation/comments'
+import { newProgramSchema, type ProgramInput, updateProgramSchema } from '@/lib/validation/programs'
 import { recordIdSchema } from '@/lib/validation/registry'
 
 const live = (id: string) => and(eq(program.id, id), isNull(program.deletedAt))
@@ -44,12 +45,32 @@ export const getProgram = createServerFn({ method: 'GET' })
       .innerJoin(qualificationLevel, eq(qualificationLevel.level, program.level))
       .where(and(live(data.id), isNull(institution.deletedAt)))
     if (!row) return null
-    const files = await db
-      .select({ id: evidenceFile.id, kind: evidenceFile.kind, fileName: evidenceFile.fileName })
-      .from(evidenceFile)
-      .where(and(eq(evidenceFile.programId, row.id), eq(evidenceFile.isCurrent, true)))
+    const [files, comments] = await Promise.all([
+      db
+        .select({ id: evidenceFile.id, kind: evidenceFile.kind, fileName: evidenceFile.fileName })
+        .from(evidenceFile)
+        .where(and(eq(evidenceFile.programId, row.id), eq(evidenceFile.isCurrent, true))),
+      db
+        .select({
+          id: programComment.id,
+          body: programComment.body,
+          source: programComment.source,
+          authorName: user.name,
+          createdAt: programComment.createdAt,
+        })
+        .from(programComment)
+        .leftJoin(user, eq(user.id, programComment.authorId))
+        .where(and(eq(programComment.programId, row.id), isNull(programComment.deletedAt)))
+        // Oldest first; an imported comment comes first when written in the same transaction.
+        .orderBy(asc(programComment.createdAt), desc(sql`${programComment.source} = 'import'`)),
+    ])
     const fileFor = (kind: EvidenceKind) => files.find((f) => f.kind === kind) ?? null
-    return { ...row, evidence1File: fileFor('program_evidence_1'), evidence2File: fileFor('program_evidence_2') }
+    return {
+      ...row,
+      evidence1File: fileFor('program_evidence_1'),
+      evidence2File: fileFor('program_evidence_2'),
+      comments,
+    }
   })
 
 export type ProgramDetail = NonNullable<Awaited<ReturnType<typeof getProgram>>>
@@ -91,8 +112,8 @@ const noInstitution = () =>
   refuse<ProgramField>('This institution does not exist or has been removed.', 'institutionId')
 
 export const createProgram = createServerFn({ method: 'POST' })
-  .validator(validated(programSchema))
-  .handler(async ({ data }): Promise<ProgramResult<{ id: string }>> => {
+  .validator(validated(newProgramSchema))
+  .handler(async ({ data: { comment, ...data } }): Promise<ProgramResult<{ id: string }>> => {
     const actor = await requirePage('programs', 'edit')
     try {
       return await db.transaction(async (tx) => {
@@ -109,6 +130,7 @@ export const createProgram = createServerFn({ method: 'POST' })
           changes: created(data),
           actorId: actor.id,
         })
+        if (comment) await insertComment(tx, row.id, comment, actor.id)
         return { ok: true, id: row.id } as const
       })
     } catch (error) {
@@ -182,4 +204,36 @@ export const getProgramHistory = createServerFn({ method: 'GET' })
   .handler(async ({ data }) => {
     await requirePage('programs', 'view')
     return loadHistory('program', data.id)
+  })
+
+async function insertComment(tx: Tx, programId: string, body: string, authorId: string) {
+  const [row] = await tx
+    .insert(programComment)
+    .values({ programId, body, authorId, source: 'user' })
+    .returning({ id: programComment.id })
+  if (!row) throw new Error('Insert returned no row')
+  await writeAudit(tx, {
+    entityType: 'comment',
+    entityId: row.id,
+    action: 'create',
+    changes: created({ programId, body }),
+    actorId: authorId,
+  })
+}
+
+/** Anyone who can view programs may comment (PRD §5: no edit rights needed). */
+export const addComment = createServerFn({ method: 'POST' })
+  .validator(validated(newCommentSchema))
+  .handler(async ({ data }): Promise<ActionResult<object, 'body'>> => {
+    const actor = await requirePage('programs', 'view')
+    return db.transaction(async (tx) => {
+      const [row] = await tx
+        .select({ id: program.id })
+        .from(program)
+        .innerJoin(institution, eq(institution.id, program.institutionId))
+        .where(and(live(data.programId), isNull(institution.deletedAt)))
+      if (!row) return refuse<'body'>('This program has been removed.')
+      await insertComment(tx, data.programId, data.body, actor.id)
+      return { ok: true } as const
+    })
   })

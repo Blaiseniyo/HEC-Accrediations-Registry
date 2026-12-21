@@ -17,7 +17,13 @@ import { Textarea } from '@/components/ui/textarea'
 import { formatDate, todayIso } from '@/lib/dates'
 import { evidenceLabels } from '@/lib/evidence'
 import { PROGRAM_REVIEW_EXTRA_YEARS, programNextReview, programStatus, reviewStatusLabels } from '@/lib/review'
-import { type ProgramFormValues, programSchema } from '@/lib/validation/programs'
+import { COMMENT_MAX_LENGTH, firstCommentSchema } from '@/lib/validation/comments'
+import {
+  type NewProgramFormValues,
+  newProgramSchema,
+  type ProgramFormValues,
+  programSchema,
+} from '@/lib/validation/programs'
 import { createProgram, type ProgramDetail, type ProgramResult, updateProgram } from '@/server/programs'
 
 type Options = {
@@ -46,7 +52,7 @@ const checkOnSubmit = (name: Field) => ({
   onSubmit: ({ value }: { value: unknown }) => fieldError(fieldSchema(name), value),
 })
 
-function initialValues(institutionId: string, existing?: ProgramDetail): ProgramFormValues {
+function initialValues(institutionId: string, existing?: ProgramDetail): NewProgramFormValues {
   const submitted = existing?.revisionSubmitted
   return {
     institutionId: existing?.institution.id ?? institutionId,
@@ -60,6 +66,7 @@ function initialValues(institutionId: string, existing?: ProgramDetail): Program
     evidence1Correct: existing?.evidence1Correct ?? null,
     evidence2Correct: existing?.evidence2Correct ?? null,
     evidenceIssueDetail: existing?.evidenceIssueDetail ?? '',
+    comment: '',
   }
 }
 
@@ -82,7 +89,7 @@ export function ProgramForm({ options, institutionId = '', existing, footerStart
 
   const form = useForm({
     defaultValues: initialValues(institutionId, existing),
-    validators: { onSubmit: ({ value }) => formErrors(programSchema, value) },
+    validators: { onSubmit: ({ value }) => formErrors(existing ? programSchema : newProgramSchema, value) },
     onSubmit: async ({ value }) => {
       setRefusal(undefined)
       let result: ProgramResult<{ id?: string }>
@@ -359,6 +366,30 @@ export function ProgramForm({ options, institutionId = '', existing, footerStart
             </FormField>
           )}
         </form.Field>
+        {!existing && (
+          <form.Field name="comment" validators={{ onBlur: ({ value }) => fieldError(firstCommentSchema, value) }}>
+            {(field) => (
+              <FormField
+                id="comment"
+                label="Any comment?"
+                wide
+                hint="Shown on the program page. More comments can be added any time after saving."
+                errors={field.state.meta.errors}
+              >
+                <Textarea
+                  id="comment"
+                  rows={3}
+                  maxLength={COMMENT_MAX_LENGTH}
+                  placeholder="Notes for HEC staff"
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  onBlur={field.handleBlur}
+                  {...describedBy('comment', field.state.meta.errors, true)}
+                />
+              </FormField>
+            )}
+          </form.Field>
+        )}
       </FormCard>
 
       {children}
@@ -381,7 +412,7 @@ export function ProgramForm({ options, institutionId = '', existing, footerStart
 }
 
 /** The live next review with its status, e.g. "2028-10-26 · not yet due". */
-function nextReviewText(v: ProgramFormValues): string {
+function nextReviewText(v: NewProgramFormValues): string {
   const iso = /^\d{4}-\d{2}-\d{2}$/
   const duration = Number(v.durationYears)
   if (!iso.test(v.firstAccreditationDate) || !Number.isInteger(duration) || duration < 1)

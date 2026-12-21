@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { firstCommentSchema } from './comments'
 import { cleanText, optionalPastDate, optionalText, pastDate, verdictSchema } from './common'
 
 /** Whole numbers typed into a text or number field. */
@@ -37,3 +38,7 @@ export type ProgramFormValues = z.input<typeof programSchema>
 export type ProgramInput = z.output<typeof programSchema>
 
 export const updateProgramSchema = programSchema.and(z.object({ id: z.uuid() }))
+
+/** Add program also takes the "Any comment?" text. */
+export const newProgramSchema = programSchema.and(z.object({ comment: firstCommentSchema }))
+export type NewProgramFormValues = z.input<typeof newProgramSchema>

@@ -177,3 +177,10 @@ ISO `date` values; date pickers and the Excel import are unaffected.
 - Choosing a level fills the duration from that level's default while the duration is still empty.
 - A program can be moved to another institution from Edit (the institution select is editable, as designed).
 - Removing a program returns to its institution page.
+
+## D-014 · Comments (step 07)
+- Anyone who can view programs can comment; no edit rights are needed (PRD §5). Comments are never edited.
+- "Any comment?" on Add program sits in the Evidence card, as in the design, and is saved as the program's
+  first comment in the same transaction. Comments imported from Excel show as "Imported from Excel".
+- The Comments card appears on the program page and on Edit program, oldest first. On Edit program it posts on
+  its own, separately from Save changes.

@@ -5,6 +5,7 @@ import { Breadcrumb } from '@/components/layout/breadcrumb'
 import { Page } from '@/components/layout/page'
 import { PageHeader } from '@/components/layout/page-header'
 import { PageError, PageNotFound } from '@/components/page-states'
+import { CommentsCard } from '@/components/programs/comments-card'
 import { ProgramForm, programFieldLabels } from '@/components/programs/program-form'
 import { programFormOptionsQuery, programHistoryQuery, programQuery } from '@/components/programs/programs-query'
 import { RemoveProgram } from '@/components/programs/remove-program'
@@ -64,6 +65,7 @@ function EditProgramPage() {
         existing={data}
         footerStart={<RemoveProgram id={id} name={data.name} />}
       >
+        <CommentsCard programId={data.id} comments={data.comments} />
         <HistoryCard entries={history} labels={programFieldLabels} />
       </ProgramForm>
     </Page>

@@ -3,6 +3,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import { Breadcrumb } from '@/components/layout/breadcrumb'
 import { Page } from '@/components/layout/page'
 import { PageError, PageNotFound } from '@/components/page-states'
+import { CommentsCard } from '@/components/programs/comments-card'
 import { AccreditationRecord, ProgramEvidence, ProgramHeader, Timeline } from '@/components/programs/program-details'
 import { programQuery } from '@/components/programs/programs-query'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -54,6 +55,7 @@ function ProgramPage() {
         </div>
         <div className="flex min-w-0 flex-[2_1_340px] flex-col gap-5">
           <ProgramEvidence program={data} />
+          <CommentsCard programId={data.id} comments={data.comments} />
         </div>
       </div>
     </Page>
