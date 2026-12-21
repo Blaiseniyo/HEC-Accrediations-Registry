@@ -24,6 +24,8 @@ import type { CurrentUser } from '@/lib/access'
 import {
   APP_PAGES,
   type AppPage,
+  isWithin,
+  limitAccess,
   normaliseAccess,
   type PageAccess,
   pageLabels,
@@ -66,10 +68,16 @@ export function UserPanel({ editing, currentUser, allowedDomain, onDone, onLink 
   const lockedReason = isSelf
     ? 'This is your account. Another administrator has to change your role or access.'
     : editing?.role === 'admin' && !isAdminActor
-      ? 'Only an administrator can change administrators.'
-      : undefined
+      ? 'Only an administrator can manage administrators.'
+      : editing && !isAdminActor && !isWithin(editing.access, currentUser.access)
+        ? 'You can only manage people whose access you have yourself.'
+        : undefined
 
   // The email cannot change once a user exists, so it is not re-checked when editing.
+  // Non-administrators can only grant what they have, so their templates are trimmed to that.
+  const templateFor = (role: UserRole) =>
+    isAdminActor ? roleTemplates[role] : limitAccess(roleTemplates[role], currentUser.access)
+
   const schema: z.ZodType<FormValues, FormValues> = editing
     ? newUserSchema(allowedDomain).extend({ email: z.string() })
     : newUserSchema(allowedDomain)
@@ -78,7 +86,7 @@ export function UserPanel({ editing, currentUser, allowedDomain, onDone, onLink 
       name: editing?.name ?? '',
       email: editing?.email ?? '',
       role: editing?.role ?? 'editor',
-      access: editing?.access ?? roleTemplates.editor,
+      access: editing?.access ?? templateFor('editor'),
     } as FormValues,
     validators: { onSubmit: schema },
     onSubmit: async ({ value }) => {
@@ -195,7 +203,7 @@ export function UserPanel({ editing, currentUser, allowedDomain, onDone, onLink 
                   value={field.state.value}
                   onValueChange={(role: UserRole) => {
                     field.handleChange(role)
-                    form.setFieldValue('access', roleTemplates[role]) // a role is a starting template
+                    form.setFieldValue('access', templateFor(role)) // a role is a starting template
                   }}
                 >
                   <SelectTrigger id="user-role" className="h-10 w-full">
@@ -223,6 +231,7 @@ export function UserPanel({ editing, currentUser, allowedDomain, onDone, onLink 
                   <AccessGrid
                     access={field.state.value}
                     locked={role === 'admin'}
+                    limit={isAdminActor ? undefined : currentUser.access}
                     onChange={(access) => field.handleChange(access)}
                   />
                 )}
@@ -263,7 +272,7 @@ export function UserPanel({ editing, currentUser, allowedDomain, onDone, onLink 
       </form>
 
       {editing && !isSelf && !lockedReason && (
-        <AccountActions user={editing} run={run} onLink={onLink} onChanged={onDone} />
+        <AccountActions user={editing} canReset={isAdminActor} run={run} onLink={onLink} onChanged={onDone} />
       )}
     </section>
   )
@@ -272,10 +281,13 @@ export function UserPanel({ editing, currentUser, allowedDomain, onDone, onLink 
 function AccessGrid({
   access,
   locked,
+  limit,
   onChange,
 }: {
   access: PageAccess
   locked: boolean
+  /** For non-administrators: they can only grant access they have themselves. */
+  limit?: PageAccess
   onChange: (access: PageAccess) => void
 }) {
   function toggle(page: AppPage, level: 'view' | 'edit', checked: boolean) {
@@ -313,7 +325,7 @@ function AccessGrid({
                   <Checkbox
                     aria-label={`View ${pageLabels[page]}`}
                     checked={access[page].view}
-                    disabled={locked}
+                    disabled={locked || (limit && !limit[page].view)}
                     onCheckedChange={(checked) => toggle(page, 'view', checked === true)}
                   />
                 </td>
@@ -329,7 +341,7 @@ function AccessGrid({
                     <Checkbox
                       aria-label={`Edit ${pageLabels[page]}`}
                       checked={access[page].edit}
-                      disabled={locked}
+                      disabled={locked || (limit && !limit[page].edit)}
                       onCheckedChange={(checked) => toggle(page, 'edit', checked === true)}
                     />
                   )}
@@ -346,11 +358,14 @@ function AccessGrid({
 
 function AccountActions({
   user,
+  canReset,
   run,
   onLink,
   onChanged,
 }: {
   user: UserRow
+  /** Resetting an existing password is for administrators only. */
+  canReset: boolean
   run: <T>(call: () => Promise<UserActionResult<T>>) => Promise<UserActionResult<T> | undefined>
   onLink: (link: PasswordLink) => void
   onChanged: () => void
@@ -384,7 +399,7 @@ function AccountActions({
     <div className="flex flex-col gap-3 border-t pt-4">
       <div className="font-medium text-sm">Account</div>
       <div className="flex flex-wrap gap-2.5">
-        {user.status === 'active' && (
+        {user.status === 'active' && (user.invited || canReset) && (
           <Button type="button" variant="outline" disabled={busy} onClick={() => void sendLink()}>
             {user.invited ? 'Resend invite' : 'Reset password'}
           </Button>

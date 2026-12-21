@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { accessSummary, effectiveAccess, firstViewablePage, noAccess, normaliseAccess, roleTemplates } from './roles'
+import {
+  accessSummary,
+  effectiveAccess,
+  firstViewablePage,
+  isWithin,
+  limitAccess,
+  noAccess,
+  normaliseAccess,
+  roleTemplates,
+} from './roles'
 
 describe('roleTemplates', () => {
   it('match PRD §6', () => {
@@ -57,5 +66,28 @@ describe('firstViewablePage', () => {
       'import',
     )
     expect(firstViewablePage(noAccess)).toBeUndefined()
+  })
+})
+
+describe('isWithin', () => {
+  it('allows equal or smaller access and refuses anything extra', () => {
+    const officer = roleTemplates.editor
+    expect(isWithin(roleTemplates.viewer, officer)).toBe(true)
+    expect(isWithin(officer, officer)).toBe(true)
+    expect(isWithin(roleTemplates.admin, officer)).toBe(false) // users page
+    expect(isWithin(officer, roleTemplates.viewer)).toBe(false) // edit rights
+  })
+})
+
+describe('limitAccess', () => {
+  it('trims a template to what the limit allows', () => {
+    const officer = effectiveAccess('editor', [
+      { page: 'overview', canView: true, canEdit: false },
+      { page: 'institutions', canView: true, canEdit: true },
+    ])
+    const trimmed = limitAccess(roleTemplates.editor, officer)
+    expect(trimmed.import).toEqual({ view: false, edit: false })
+    expect(trimmed.institutions).toEqual({ view: true, edit: true })
+    expect(isWithin(trimmed, officer)).toBe(true)
   })
 })

@@ -90,10 +90,13 @@ through `@fontsource-variable/ibm-plex-sans`. Layout, colours and wording of the
   edit mode, which adds an "Account" section: Resend invite / Reset password and Disable / Enable user
   (disabling asks for confirmation). The table layout is unchanged.
 - **Status** shows Active, Invited (no password set yet) or Disabled. "N people have access" counts active users.
-- **No escalation through Users & access.** Only an administrator can grant the Administrator role, edit or
-  disable an administrator, or reset an administrator's password. Nobody can change their own role, access or
-  status. Together with the last-active-administrator check (taken under a database lock so two admins cannot
-  demote each other at once) the system always keeps an administrator.
+- **No escalation through Users & access.** Users & access edit can be given to non-administrators (PRD
+  §6), but they can only grant, change, disable or invite people whose access is within their own, never
+  administrators (`isWithin` in `src/lib/roles.ts`); their role templates are trimmed to their own access and
+  boxes beyond it are disabled. **Resetting an existing password is for administrators only**, because the link
+  lets its holder sign in as that user. Nobody can change their own role, access or status. Together with the
+  last-active-administrator check (taken under a database lock so two admins cannot demote each other at once)
+  the system always keeps an administrator.
 - **Email cannot be changed** after a user is created: it is their sign-in identity. Create a new user instead.
 - **Disabling** deletes the user's sessions (signed out on their next request), cancels open links and forgets
   their trusted sign-in addresses (D-007). **Setting a password** also signs out every session and forgets

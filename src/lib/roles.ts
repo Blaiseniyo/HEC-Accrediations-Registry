@@ -84,3 +84,20 @@ export function accessSummary(role: UserRole, access: PageAccess): string {
   const viewable = APP_PAGES.filter((page) => access[page].view).map((page) => pageLabels[page])
   return viewable.length > 0 ? `${viewable.join(', ')} · view only` : 'No pages'
 }
+
+/**
+ * True when `access` gives nothing beyond `limit`. Someone who manages users without being an
+ * administrator can only hand out, or take over through an invite link, access they already have.
+ */
+export function isWithin(access: PageAccess, limit: PageAccess): boolean {
+  return APP_PAGES.every((page) => (!access[page].view || limit[page].view) && (!access[page].edit || limit[page].edit))
+}
+
+/** `access` trimmed to what `limit` allows, e.g. a role template for someone who is not an administrator. */
+export function limitAccess(access: PageAccess, limit: PageAccess): PageAccess {
+  const result = structuredClone(access)
+  for (const page of APP_PAGES) {
+    result[page] = { view: access[page].view && limit[page].view, edit: access[page].edit && limit[page].edit }
+  }
+  return normaliseAccess(result)
+}

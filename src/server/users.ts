@@ -4,9 +4,17 @@ import { db, type Tx } from '@/db'
 import { diff, writeAudit } from '@/db/audit'
 import { pagePermission, session, user } from '@/db/schema'
 import { env } from '@/env'
-import { requirePage } from '@/lib/access'
+import { type CurrentUser, requirePage } from '@/lib/access'
 import { issuePasswordLink, revokePasswordLinks } from '@/lib/password-links'
-import { APP_PAGES, effectiveAccess, normaliseAccess, type PageAccess, roleTemplates, type UserRole } from '@/lib/roles'
+import {
+  APP_PAGES,
+  effectiveAccess,
+  isWithin,
+  normaliseAccess,
+  type PageAccess,
+  roleTemplates,
+  type UserRole,
+} from '@/lib/roles'
 import { forgetTrustedAddresses } from '@/lib/sign-in-limit'
 import { validated } from '@/lib/validate'
 import { newUserSchema, updateUserSchema, userIdSchema, userStatusSchema } from '@/lib/validation/users'
@@ -49,9 +57,9 @@ export const createUser = createServerFn({ method: 'POST' })
   .validator((data: unknown) => validated(newUserSchema(env.ALLOWED_EMAIL_DOMAIN))(data))
   .handler(async ({ data }): Promise<UserActionResult<{ link: string }>> => {
     const actor = await requirePage('users', 'edit')
-    if (data.role === 'admin' && actor.role !== 'admin') return refuse('Only an administrator can add administrators.')
-
     const access = accessToStore(data.role, data.access)
+    const refusal = delegationRefusal(actor, { role: data.role, access })
+    if (refusal) return refuse(refusal)
     try {
       const link = await db.transaction(async (tx) => {
         const [created] = await tx
@@ -84,9 +92,11 @@ export const updateUser = createServerFn({ method: 'POST' })
       const target = await lockUsers(tx, data.id)
       if (!target) return refuse('This user no longer exists.')
       if (target.id === actor.id) return refuse("You can't change your own role or access.")
-      if ((target.role === 'admin' || data.role === 'admin') && actor.role !== 'admin') {
-        return refuse('Only an administrator can change administrators.')
-      }
+      const current = { role: target.role, access: effectiveAccess(target.role, target.permissions) }
+      const refusal =
+        delegationRefusal(actor, current) ??
+        delegationRefusal(actor, { role: data.role, access: accessToStore(data.role, data.access) })
+      if (refusal) return refuse(refusal)
       if (target.role === 'admin' && data.role !== 'admin' && target.status === 'active') {
         if (await isLastActiveAdmin(tx, target.id))
           return refuse('This is the last active administrator. Make someone else an administrator first.')
@@ -113,8 +123,11 @@ export const setUserStatus = createServerFn({ method: 'POST' })
       if (!target) return refuse('This user no longer exists.')
       if (target.status === data.status) return { ok: true }
       if (target.id === actor.id) return refuse("You can't disable your own account.")
-      if (target.role === 'admin' && actor.role !== 'admin')
-        return refuse('Only an administrator can change administrators.')
+      const refusal = delegationRefusal(actor, {
+        role: target.role,
+        access: effectiveAccess(target.role, target.permissions),
+      })
+      if (refusal) return refuse(refusal)
       if (data.status === 'disabled' && target.role === 'admin' && (await isLastActiveAdmin(tx, target.id))) {
         return refuse('This is the last active administrator and cannot be disabled.')
       }
@@ -146,9 +159,15 @@ export const createPasswordLink = createServerFn({ method: 'POST' })
       const target = await lockUsers(tx, data.id)
       if (!target) return refuse('This user no longer exists.')
       if (target.status !== 'active') return refuse('Enable this user before sending a link.')
-      if (target.role === 'admin' && actor.role !== 'admin' && target.id !== actor.id) {
-        return refuse('Only an administrator can reset an administrator’s password.')
-      }
+      // Whoever holds a link can sign in as that user, so a reset of an existing password is for
+      // administrators only, and an invite only for access the actor already has.
+      const hasPassword = target.accounts.length > 0
+      if (hasPassword && actor.role !== 'admin') return refuse('Only an administrator can reset passwords.')
+      const refusal = delegationRefusal(actor, {
+        role: target.role,
+        access: effectiveAccess(target.role, target.permissions),
+      })
+      if (refusal) return refuse(refusal)
       const link = await issuePasswordLink(tx, target.id)
       await writeAudit(tx, {
         entityType: 'user',
@@ -170,8 +189,23 @@ async function lockUsers(tx: Tx, id: string) {
   return tx.query.user.findFirst({
     where: { id },
     columns: { id: true, name: true, email: true, role: true, status: true },
-    with: { permissions: { columns: { page: true, canView: true, canEdit: true } } },
+    with: {
+      permissions: { columns: { page: true, canView: true, canEdit: true } },
+      accounts: { columns: { id: true }, where: { providerId: 'credential' } },
+    },
   })
+}
+
+/**
+ * Users who manage accounts without being administrators may only deal with administrators'
+ * equals or less: no Administrator role and no access beyond their own. Otherwise they could
+ * create or take over a more powerful account.
+ */
+function delegationRefusal(actor: CurrentUser, subject: { role: UserRole; access: PageAccess }): string | undefined {
+  if (actor.role === 'admin') return undefined
+  if (subject.role === 'admin') return 'Only an administrator can manage administrators.'
+  if (!isWithin(subject.access, actor.access)) return 'You can only give or manage access that you have yourself.'
+  return undefined
 }
 
 async function isLastActiveAdmin(tx: Tx, excludingId: string): Promise<boolean> {
