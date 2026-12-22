@@ -1,18 +1,19 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link, notFound } from '@tanstack/react-router'
+import { createFileRoute, notFound } from '@tanstack/react-router'
 import { InstitutionSummary } from '@/components/institutions/institution-summary'
 import { institutionQuery } from '@/components/institutions/institutions-query'
 import { ProgramsTable } from '@/components/institutions/programs-table'
+import { Breadcrumb } from '@/components/layout/breadcrumb'
 import { Page } from '@/components/layout/page'
 import { PageError, PageNotFound } from '@/components/page-states'
 import { Skeleton } from '@/components/ui/skeleton'
 import { requireView } from '@/lib/route-access'
+import { isUuid } from '@/lib/validation/registry'
 
 export const Route = createFileRoute('/_app/institutions/$id/')({
   beforeLoad: ({ context }) => requireView(context.user, 'institutions'),
   loader: async ({ context, params }) => {
-    // A malformed id would be refused by the server's validation; treat it as not found.
-    if (!/^[0-9a-f-]{36}$/i.test(params.id)) throw notFound()
+    if (!isUuid(params.id)) throw notFound()
     const institution = await context.queryClient.ensureQueryData(institutionQuery(params.id))
     if (!institution) throw notFound()
     return { title: institution.acronym ?? institution.name }
@@ -36,15 +37,7 @@ function InstitutionPage() {
 
   return (
     <Page width="wide">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm">
-        <Link to="/institutions" className="text-muted-foreground no-underline hover:text-foreground">
-          Institutions
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page" className="font-medium text-foreground">
-          {data.acronym ?? data.name}
-        </span>
-      </nav>
+      <Breadcrumb current={data.acronym ?? data.name} />
       <InstitutionSummary
         institution={data}
         canEdit={user.access.institutions.edit}

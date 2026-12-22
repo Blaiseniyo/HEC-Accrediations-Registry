@@ -8,7 +8,7 @@ export function PageHeader({ title, subtitle, actions, eyebrow }: Props) {
       <div className="min-w-0">
         {eyebrow}
         <h1 className="m-0 text-page-title">{title}</h1>
-        {subtitle && <p className="mt-1 text-muted-foreground text-small">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-muted-foreground text-sm">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

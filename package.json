@@ -7,8 +7,8 @@
   },
   "scripts": {
     "dev": "vite dev --port 3000",
-    "build": "vite build",
-    "start": "node .output/server/index.mjs",
+    "build": "NODE_ENV=production vite build",
+    "start": "NODE_ENV=production node .output/server/index.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
@@ -18,12 +18,13 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file-if-exists=.env src/db/seed.ts",
+    "storage:cleanup": "tsx --env-file-if-exists=.env src/scripts/storage-cleanup.ts",
     "db:reset": "tsx --env-file-if-exists=.env src/db/reset.ts && pnpm db:migrate && pnpm db:seed"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1194.0",
     "@aws-sdk/s3-request-presigner": "3.1194.0",
-    "@fontsource-variable/ibm-plex-sans": "5.3.1",
+    "@fontsource/poppins": "5.3.1",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/react-form": "1.33.6",
     "@tanstack/react-query": "5.108.9",

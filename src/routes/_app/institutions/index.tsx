@@ -111,11 +111,6 @@ function InstitutionsPage() {
           canEdit={canEdit}
         />
       </section>
-      <p className="m-0 text-muted-foreground text-xs">
-        Click a row or View to open an institution{canEdit && '; the pencil opens Edit'}. Next institutional review =
-        last institutional review date (or accreditation date if none) + 7 years. Institutions marked “sample” are
-        placeholders.
-      </p>
     </Page>
   )
 }

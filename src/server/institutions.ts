@@ -1,12 +1,17 @@
 import { createServerFn } from '@tanstack/react-start'
-import { and, asc, eq, isNull, sql } from 'drizzle-orm'
+import { and, asc, count, eq, isNull, sql } from 'drizzle-orm'
 import { db } from '@/db'
+import { created, diff, writeAudit } from '@/db/audit'
+import { uniqueViolation } from '@/db/errors'
+import { loadHistory } from '@/db/history'
 import { evidenceFile, institution, program, programComment } from '@/db/schema'
 import { requirePage } from '@/lib/access'
+import { type ActionResult, refuse } from '@/lib/action-result'
 import { todayIso } from '@/lib/dates'
 import type { EvidenceKind } from '@/lib/evidence'
 import { dueStatusSql, programStatusSql } from '@/lib/review'
 import { validated } from '@/lib/validate'
+import { type InstitutionInput, institutionSchema, updateInstitutionSchema } from '@/lib/validation/institutions'
 import { recordIdSchema } from '@/lib/validation/registry'
 
 const notDeleted = isNull(program.deletedAt)
@@ -66,7 +71,7 @@ export const getInstitution = createServerFn({ method: 'GET' })
 
     const [files, programs] = await Promise.all([
       db
-        .select({ kind: evidenceFile.kind, fileName: evidenceFile.fileName })
+        .select({ id: evidenceFile.id, kind: evidenceFile.kind, fileName: evidenceFile.fileName })
         .from(evidenceFile)
         .where(and(eq(evidenceFile.institutionId, row.id), eq(evidenceFile.isCurrent, true))),
       db
@@ -92,7 +97,7 @@ export const getInstitution = createServerFn({ method: 'GET' })
         .orderBy(asc(program.level), sql`lower(${program.name})`),
     ])
 
-    const fileFor = (kind: EvidenceKind) => files.find((f) => f.kind === kind)?.fileName ?? null
+    const fileFor = (kind: EvidenceKind) => files.find((f) => f.kind === kind) ?? null
     return {
       ...row,
       accreditationFile: fileFor('institution_accreditation'),
@@ -106,3 +111,115 @@ export const getInstitution = createServerFn({ method: 'GET' })
 
 export type InstitutionDetail = NonNullable<Awaited<ReturnType<typeof getInstitution>>>
 export type ProgramRow = NonNullable<InstitutionDetail['programs']>[number]
+
+type InstitutionField = keyof InstitutionInput
+export type InstitutionResult<T = object> = ActionResult<T, InstitutionField>
+
+/** Unique indexes on name and acronym, shown as field errors. */
+function duplicateRefusal(error: unknown) {
+  const constraint = uniqueViolation(error)
+  if (constraint === 'institutions_acronym_unique')
+    return refuse<InstitutionField>('Another institution already uses this acronym.', 'acronym')
+  if (constraint !== null) return refuse<InstitutionField>('An institution with this name already exists.', 'name')
+  return null
+}
+
+const notRemoved = (id: string) => and(eq(institution.id, id), isNull(institution.deletedAt))
+
+export const createInstitution = createServerFn({ method: 'POST' })
+  .validator(validated(institutionSchema))
+  .handler(async ({ data }): Promise<InstitutionResult<{ id: string }>> => {
+    const actor = await requirePage('institutions', 'edit')
+    try {
+      const id = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(institution)
+          .values({ ...data, createdBy: actor.id, updatedBy: actor.id })
+          .returning({ id: institution.id })
+        if (!row) throw new Error('Insert returned no row')
+        await writeAudit(tx, {
+          entityType: 'institution',
+          entityId: row.id,
+          action: 'create',
+          changes: created(data),
+          actorId: actor.id,
+        })
+        return row.id
+      })
+      return { ok: true, id }
+    } catch (error) {
+      const refusal = duplicateRefusal(error)
+      if (refusal) return refusal
+      throw error
+    }
+  })
+
+export const updateInstitution = createServerFn({ method: 'POST' })
+  .validator(validated(updateInstitutionSchema))
+  .handler(async ({ data: { id, ...data } }): Promise<InstitutionResult> => {
+    const actor = await requirePage('institutions', 'edit')
+    try {
+      return await db.transaction(async (tx) => {
+        const [before] = await tx
+          .select({
+            name: institution.name,
+            acronym: institution.acronym,
+            ownership: institution.ownership,
+            mainCampus: institution.mainCampus,
+            accreditationDate: institution.accreditationDate,
+            lastReviewDate: institution.lastReviewDate,
+            accreditationEvidence: institution.accreditationEvidence,
+            lastReviewEvidence: institution.lastReviewEvidence,
+          })
+          .from(institution)
+          .where(notRemoved(id))
+          .for('update')
+        if (!before) return refuse<InstitutionField>('This institution has been removed.')
+        const changes = diff(before, data)
+        if (Object.keys(changes).length === 0) return { ok: true }
+        await tx
+          .update(institution)
+          .set({ ...data, updatedBy: actor.id, updatedAt: new Date() })
+          .where(eq(institution.id, id))
+        await writeAudit(tx, { entityType: 'institution', entityId: id, action: 'update', changes, actorId: actor.id })
+        return { ok: true } as const
+      })
+    } catch (error) {
+      const refusal = duplicateRefusal(error)
+      if (refusal) return refusal
+      throw error
+    }
+  })
+
+/** Soft delete; refused while the institution still has programs (PRD §5). */
+export const removeInstitution = createServerFn({ method: 'POST' })
+  .validator(validated(recordIdSchema))
+  .handler(async ({ data }): Promise<InstitutionResult> => {
+    const actor = await requirePage('institutions', 'edit')
+    return db.transaction(async (tx) => {
+      const [row] = await tx.select({ id: institution.id }).from(institution).where(notRemoved(data.id)).for('update')
+      if (!row) return refuse<InstitutionField>('This institution has already been removed.')
+      const [programs] = await tx
+        .select({ total: count() })
+        .from(program)
+        .where(and(eq(program.institutionId, data.id), isNull(program.deletedAt)))
+      const total = programs?.total ?? 0
+      if (total > 0)
+        return refuse<InstitutionField>(
+          `This institution still has ${total} ${total === 1 ? 'program' : 'programs'}. Remove them first.`,
+        )
+      await tx
+        .update(institution)
+        .set({ deletedAt: new Date(), updatedBy: actor.id })
+        .where(eq(institution.id, data.id))
+      await writeAudit(tx, { entityType: 'institution', entityId: data.id, action: 'delete', actorId: actor.id })
+      return { ok: true } as const
+    })
+  })
+
+export const getInstitutionHistory = createServerFn({ method: 'GET' })
+  .validator(validated(recordIdSchema))
+  .handler(async ({ data }) => {
+    await requirePage('institutions', 'view')
+    return loadHistory('institution', data.id)
+  })

@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { and, eq, ne, sql } from 'drizzle-orm'
 import { db, type Tx } from '@/db'
 import { diff, writeAudit } from '@/db/audit'
+import { uniqueViolation } from '@/db/errors'
 import { pagePermission, session, user } from '@/db/schema'
 import { env } from '@/env'
 import { type CurrentUser, requirePage } from '@/lib/access'
@@ -79,7 +80,7 @@ export const createUser = createServerFn({ method: 'POST' })
       })
       return { ok: true, link }
     } catch (error) {
-      if (isUniqueViolation(error)) return refuse('A user with this email already exists.', 'email')
+      if (uniqueViolation(error) !== null) return refuse('A user with this email already exists.', 'email')
       throw error
     }
   })
@@ -225,9 +226,4 @@ async function savePermissions(tx: Tx, userId: string, access: PageAccess): Prom
   await tx
     .insert(pagePermission)
     .values(APP_PAGES.map((page) => ({ userId, page, canView: access[page].view, canEdit: access[page].edit })))
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  const cause = error instanceof Error && 'cause' in error ? error.cause : error
-  return typeof cause === 'object' && cause !== null && 'code' in cause && cause.code === '23505'
 }

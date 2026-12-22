@@ -25,7 +25,7 @@ export const Route = createFileRoute('/login')({
 function SignInPage() {
   const figures = Route.useLoaderData()
   return (
-    <div className="flex min-h-screen flex-wrap bg-white">
+    <main className="flex min-h-screen flex-wrap bg-white">
       <section className="flex flex-[1_1_560px] flex-col justify-between gap-12 bg-primary px-8 py-14 text-white sm:px-16">
         <div className="flex items-center gap-3">
           <div className="flex rounded-[10px] bg-white px-2 py-1.5">
@@ -54,7 +54,7 @@ function SignInPage() {
       </section>
 
       <section className="flex flex-[1_1_480px] items-center justify-center bg-background px-8 py-14">
-        <div className="w-full max-w-[400px] rounded-[14px] border bg-card p-9 shadow-[0_1px_3px_rgba(15,23,42,.06)]">
+        <div className="w-full max-w-[400px] rounded-[14px] border bg-card p-9 shadow-[0_1px_3px_rgba(0,0,0,.06)]">
           <img
             src="/hec-logo-full.png"
             alt="Higher Education Council, Quality Education, Our Aim"
@@ -70,7 +70,7 @@ function SignInPage() {
           </p>
         </div>
       </section>
-    </div>
+    </main>
   )
 }
 
@@ -186,7 +186,7 @@ function SignInForm() {
               checked={field.state.value}
               onCheckedChange={(checked) => field.handleChange(checked === true)}
             />
-            <Label htmlFor="rememberMe" className="font-normal text-[#334155]">
+            <Label htmlFor="rememberMe" className="font-normal text-foreground">
               Keep me signed in
             </Label>
           </div>

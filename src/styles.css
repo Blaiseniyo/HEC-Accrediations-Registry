@@ -1,4 +1,7 @@
-@import "@fontsource-variable/ibm-plex-sans";
+/* Poppins, weights 400/500/600 only (the app never uses bold 700). */
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -13,24 +16,26 @@
 :root {
   --radius: 0.5rem;
 
-  --background: #f6f8f9;
-  --foreground: #0f172a;
+  /* Neutral greys measured from the owner's reference product (D-022): no blue tint. */
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0 0 0);
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: oklch(0 0 0);
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: oklch(0 0 0);
 
   --primary: #016b85;
   --primary-foreground: #ffffff;
   --primary-soft: #e6f1f4;
+  --primary-border: #9cc5cf;
   --primary-hover: #014f62;
 
-  --secondary: #f1f5f9;
-  --secondary-foreground: #334155;
-  --muted: #f8fafc;
-  --muted-foreground: #64748b;
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.44 0 0); /* secondary text and notes under titles; about 7:1 on the page */
   --accent: #f2f8fa;
-  --accent-foreground: #0f172a;
+  --accent-foreground: oklch(0 0 0);
 
   --destructive: #b91c1c;
   --destructive-soft: #fef2f2;
@@ -39,31 +44,31 @@
   --warning: #92400e;
   --warning-soft: #fff7e6;
   --brand-yellow: #fbad17;
-  --neutral: #475569;
-  --neutral-soft: #f1f5f9;
+  --neutral: oklch(0.44 0 0);
+  --neutral-soft: oklch(0.94 0 0);
 
-  --border: #e2e8f0;
-  --border-subtle: #eef2f5;
-  --input: #cbd5e1;
+  --border: oklch(0.92 0 0);
+  --border-subtle: oklch(0.95 0 0);
+  --input: oklch(0.87 0 0);
   --ring: #016b85;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #334155;
-  --sidebar-border: #e2e8f0;
+  --sidebar-foreground: #666666; /* the reference's menu grey */
+  --sidebar-border: oklch(0.92 0 0);
 }
 
 @theme inline {
-  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
 
   /*
-   * Type scale (owner-approved refinement of the design, docs/DECISIONS.md D-006).
-   * Body text is text-sm (14/20), secondary text-small (13/18), captions text-xs (12/16).
+   * Type scale (D-006, sizes matched to the owner's reference product in D-022).
+   * Body text and page subtitles text-sm (14/20); secondary text and card notes text-small (12/16);
+   * card titles text-card-title (16/24, semibold).
    */
-  --text-small: 0.8125rem;
-  --text-small--line-height: 1.125rem;
-  --text-card-title: 0.9375rem;
-  --text-card-title--line-height: 1.375rem;
-  --text-card-title--letter-spacing: -0.005em;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1rem;
+  --text-card-title: 1rem;
+  --text-card-title--line-height: 1.5rem;
   --text-card-title--font-weight: 600;
   --text-page-title: 1.5rem;
   --text-page-title--line-height: 2rem;
@@ -87,6 +92,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-border: var(--primary-border);
   --color-primary-hover: var(--primary-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);

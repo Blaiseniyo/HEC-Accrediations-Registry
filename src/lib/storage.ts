@@ -5,6 +5,7 @@ import {
   HeadBucketCommand,
   HeadObjectCommand,
   ListObjectsV2Command,
+  PutBucketCorsCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3'
@@ -19,21 +20,31 @@ import { env } from '@/env'
 
 const PRESIGN_SECONDS = 5 * 60
 
-const client = new S3Client({
-  endpoint: env.S3_ENDPOINT,
-  region: env.S3_REGION,
-  credentials: { accessKeyId: env.S3_ACCESS_KEY, secretAccessKey: env.S3_SECRET_KEY },
-  forcePathStyle: true, // self-hosted stores serve buckets by path, not by subdomain
-  // By default the SDK signs a checksum of the (empty) body into presigned PUT URLs, so
-  // the browser's real upload fails with BadDigest. Only add checksums when S3 requires them.
-  requestChecksumCalculation: 'WHEN_REQUIRED',
-  responseChecksumValidation: 'WHEN_REQUIRED',
-})
+function storageClient(endpoint: string) {
+  return new S3Client({
+    endpoint,
+    region: env.S3_REGION,
+    credentials: { accessKeyId: env.S3_ACCESS_KEY, secretAccessKey: env.S3_SECRET_KEY },
+    forcePathStyle: true, // self-hosted stores serve buckets by path, not by subdomain
+    // By default the SDK signs a checksum of the (empty) body into presigned PUT URLs, so
+    // the browser's real upload fails with BadDigest. Only add checksums when S3 requires them.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
+  })
+}
+
+const client = storageClient(env.S3_ENDPOINT)
+// Presigned URLs are opened by browsers, which may reach the store at another address than the server does
+// (in Docker, the server uses http://storage:9000). Signing needs no network call.
+const browserClient = env.S3_PUBLIC_ENDPOINT ? storageClient(env.S3_PUBLIC_ENDPOINT) : client
 
 const bucket = env.S3_BUCKET
 let bucketReady: Promise<void> | undefined
 
-/** Creates the bucket on first use. New S3 buckets are private by default. */
+/**
+ * Creates the bucket on first use (new S3 buckets are private), and lets the app's own pages upload and
+ * download through presigned URLs (CORS). Nothing is public: every request still needs a signed URL.
+ */
 export function ensureBucket(): Promise<void> {
   bucketReady ??= (async () => {
     try {
@@ -41,6 +52,21 @@ export function ensureBucket(): Promise<void> {
     } catch {
       await client.send(new CreateBucketCommand({ Bucket: bucket }))
     }
+    await client.send(
+      new PutBucketCorsCommand({
+        Bucket: bucket,
+        CORSConfiguration: {
+          CORSRules: [
+            {
+              AllowedOrigins: [new URL(env.BETTER_AUTH_URL).origin],
+              AllowedMethods: ['PUT', 'GET'],
+              AllowedHeaders: ['content-type'],
+              MaxAgeSeconds: 600,
+            },
+          ],
+        },
+      }),
+    )
   })().catch((error: unknown) => {
     bucketReady = undefined // allow a retry once storage is reachable
     throw error
@@ -51,17 +77,22 @@ export function ensureBucket(): Promise<void> {
 export async function presignUpload(key: string, contentType: string, sizeBytes: number) {
   await ensureBucket()
   const command = new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType, ContentLength: sizeBytes })
-  return getSignedUrl(client, command, { expiresIn: PRESIGN_SECONDS })
+  return getSignedUrl(browserClient, command, { expiresIn: PRESIGN_SECONDS })
 }
 
-export async function presignDownload(key: string, fileName: string) {
+/**
+ * A 5-minute link to a stored file. "view" lets the browser show the PDF in place; "download" saves it under
+ * its original name. The type is forced to PDF, whatever the object says, so the browser never guesses.
+ */
+export async function presignDownload(key: string, fileName: string, mode: 'view' | 'download' = 'download') {
   await ensureBucket()
   const command = new GetObjectCommand({
     Bucket: bucket,
     Key: key,
-    ResponseContentDisposition: `attachment; filename="${fileName.replace(/["\\\r\n]/g, '_')}"`,
+    ResponseContentType: 'application/pdf',
+    ResponseContentDisposition: `${mode === 'view' ? 'inline' : 'attachment'}; filename="${fileName.replace(/["\\\r\n]/g, '_')}"`,
   })
-  return getSignedUrl(client, command, { expiresIn: PRESIGN_SECONDS })
+  return getSignedUrl(browserClient, command, { expiresIn: PRESIGN_SECONDS })
 }
 
 /** Size of a stored object, or null when it does not exist. */
