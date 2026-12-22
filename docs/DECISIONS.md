@@ -272,3 +272,14 @@ ISO `date` values; date pickers and the Excel import are unaffected.
   4.46:1 on the page background (#f6f8f9), under the 4.5:1 minimum. The difference is barely visible.
 - The sign-in and set-password pages are wrapped in `<main>` (the signed-in shell already had one).
 - The Overview has a loading skeleton like the other pages; the unused "coming soon" placeholder is removed.
+
+## D-020 · Programs list paging and evidence viewer (owner request)
+
+- An institution's programs table draws 18 rows, then 5 more each time its end scrolls into view; a
+  "Show more" button does the same for keyboard users. The rows already arrive with the institution (the header
+  and filter counts need them all), so only drawing is paged: the counts stay exact and nothing is fetched twice.
+  If an institution ever has thousands of programs, page on the server instead.
+- Clicking an evidence file name opens the PDF in a viewer (a dialog with the browser's PDF viewer), with
+  "Open in new tab" and "Download". The PDF comes straight from storage through a 5-minute signed link marked
+  `inline` and typed `application/pdf`; it is served from the store's address, never the app's, so a PDF
+  cannot run in the app's origin. The same permission check as downloads applies.
