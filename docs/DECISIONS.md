@@ -275,7 +275,7 @@ ISO `date` values; date pickers and the Excel import are unaffected.
 
 ## D-020 · Programs list paging and evidence viewer (owner request)
 
-- An institution's programs table draws 18 rows, then 5 more each time its end scrolls into view; a
+- An institution's programs table draws 10 rows (owner's choice; first 18), then 5 more each time its end scrolls into view; a
   "Show more" button does the same for keyboard users. The rows already arrive with the institution (the header
   and filter counts need them all), so only drawing is paged: the counts stay exact and nothing is fetched twice.
   If an institution ever has thousands of programs, page on the server instead.
@@ -298,3 +298,23 @@ ISO `date` values; date pickers and the Excel import are unaffected.
 - Sonner's stylesheet sets its own system font on notifications; the Toaster passes `var(--font-sans)` inline so
   they use Poppins too. A scan of every screen (signed in and out, select menus, field errors, dialogs,
   notifications) found no text in another font.
+
+## D-022 · Neutral greys and reference sizes — owner request
+
+- Colours and sizes measured from the owner's reference product (Poppins, D-021):
+  - Text: main text pure black; secondary text and the notes under titles `oklch(0.44 0 0)` (about 7:1 on the
+    page); sidebar menu `#666666`.
+  - Surfaces: page background `oklch(0.99 0 0)`; light fills `oklch(0.97 0 0)` and `oklch(0.94 0 0)`.
+  - Lines: borders `oklch(0.92 0 0)`; field outlines `oklch(0.87 0 0)`.
+  - The brand teal, the status colours and the teal-tinted hover stay as they were; only the blue-tinted slate
+    greys are gone (they replaced the darkened `#5f6d84` of D-019).
+- Sizes: page subtitles 14/20 (`text-sm`); secondary text and card notes 12/16 (`text-small`); card titles
+  16/24 semibold (`text-card-title`). Page titles stay 24px: the reference's only larger heading is a 48px
+  banner title, which this app's layout does not have.
+
+## D-023 · No explanatory notes under tables — owner request
+
+- The design's footnotes under the programs table (evidence column names, next-review formula), the Overview's
+  institutions table (institutional review formula) and the Institutions list (click hints, review formula,
+  "sample" meaning) are removed. The rules still live in `src/lib/review.ts`; the card subtitles that explain
+  the figures stay.

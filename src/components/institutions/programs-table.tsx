@@ -7,8 +7,6 @@ import { SegmentedFilter } from '@/components/segmented-filter'
 import { Button } from '@/components/ui/button'
 import { VerdictText } from '@/components/verdict'
 import { formatDate } from '@/lib/dates'
-import { evidenceLabels } from '@/lib/evidence'
-import { PROGRAM_REVIEW_EXTRA_YEARS } from '@/lib/review'
 import type { ProgramRow } from '@/server/institutions'
 import { openOnRowClick } from './institutions-table'
 
@@ -22,7 +20,7 @@ type Filter = keyof typeof filters
 
 // Rows drawn at first, and added each time the last row scrolls into view. The filter counts always use every
 // program: the rows arrive with the institution, only drawing them is spread out.
-const FIRST_ROWS = 18
+const FIRST_ROWS = 10
 const MORE_ROWS = 5
 
 type Props = { programs: ProgramRow[]; canEdit: boolean }
@@ -186,12 +184,6 @@ export function ProgramsTable({ programs, canEdit }: Props) {
             {programs.length === 0 ? 'No programs recorded for this institution yet.' : 'No programs match.'}
           </p>
         )}
-      </div>
-      <div className="border-t px-5 py-3 text-muted-foreground text-xs leading-relaxed">
-        {evidenceLabels.program_evidence_1} · {evidenceLabels.program_evidence_2}
-        <br />
-        Next review = last date of revision approval (or first accreditation date) + (duration +{' '}
-        {PROGRAM_REVIEW_EXTRA_YEARS}) years.
       </div>
     </section>
   )

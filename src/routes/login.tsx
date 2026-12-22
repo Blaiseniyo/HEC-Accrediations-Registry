@@ -54,7 +54,7 @@ function SignInPage() {
       </section>
 
       <section className="flex flex-[1_1_480px] items-center justify-center bg-background px-8 py-14">
-        <div className="w-full max-w-[400px] rounded-[14px] border bg-card p-9 shadow-[0_1px_3px_rgba(15,23,42,.06)]">
+        <div className="w-full max-w-[400px] rounded-[14px] border bg-card p-9 shadow-[0_1px_3px_rgba(0,0,0,.06)]">
           <img
             src="/hec-logo-full.png"
             alt="Higher Education Council, Quality Education, Our Aim"
@@ -186,7 +186,7 @@ function SignInForm() {
               checked={field.state.value}
               onCheckedChange={(checked) => field.handleChange(checked === true)}
             />
-            <Label htmlFor="rememberMe" className="font-normal text-[#334155]">
+            <Label htmlFor="rememberMe" className="font-normal text-foreground">
               Keep me signed in
             </Label>
           </div>

@@ -136,7 +136,7 @@ If a feature cannot be built as specified, stop and explain why in the PR instea
 - Dates: store ISO `date` strings (`YYYY-MM-DD`); display with `formatDate()` as `2020-10-26`
   (the owner chose this over the design's "26 Oct 2020"; see D-010).
 - Typography: Poppins (D-021; it has no tabular figures, so right-align number columns). Use the type-scale utilities: `text-page-title`
-  (24px), `text-card-title` (15px), `text-stat` (30px), `text-sm` body (14px), `text-small` secondary (13px),
+  (24px), `text-card-title` (16px), `text-stat` (30px), `text-sm` body (14px), `text-small` secondary and card notes (12px), page subtitles `text-sm`,
   `text-xs` captions (12px). Weights 400/500/600 only; no bold 700 in the app UI.
 - Tailwind utility classes with the theme tokens in `src/styles.css` (`bg-primary`, `text-muted-foreground`,
   `bg-success-soft`…). Avoid hard-coded hex colours in components.

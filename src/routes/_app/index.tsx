@@ -75,9 +75,6 @@ function OverviewPage() {
         <LevelCard byLevel={o.byLevel} />
       </div>
       <OverviewTable rows={o.table} canOpen={user.access.institutions.view} canEdit={user.access.institutions.edit} />
-      <p className="m-0 text-muted-foreground text-small">
-        Institutional review = accreditation date, or last review date, + 7 years.
-      </p>
     </Page>
   )
 }
