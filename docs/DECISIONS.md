@@ -36,7 +36,7 @@ only `docker-compose.yml`/`.env` changes. The storage keys double as the RustFS 
 - Page background is `#f6f8f9` as in the design (the PRD lists `#f8fafc`, which the design uses for table headers).
 - The empty first migration is `src/db/migrations/<timestamp>_init`. Drizzle v1 writes one folder per migration.
 
-## D-006 · IBM Plex Sans and a refined type scale (feat/00-setup) — approved by the project owner
+## D-006 · IBM Plex Sans and a refined type scale (feat/00-setup) — approved by the project owner; font replaced by D-021
 The design uses Inter with 26px bold page titles and 34px bold figures. After comparing Inter, IBM Plex
 Sans, Public Sans and Geist on the real screens, the owner chose **IBM Plex Sans** (institutional, very
 distinct digits) with a calmer scale: page title 24px semibold (-1.5% tracking), card title 15px
@@ -286,3 +286,12 @@ ISO `date` values; date pickers and the Excel import are unaffected.
   "Open in new tab" and "Download". The PDF comes straight from storage through a 5-minute signed link marked
   `inline` and typed `application/pdf`; it is served from the store's address, never the app's, so a PDF
   cannot run in the app's origin. The same permission check as downloads applies.
+
+## D-021 · Poppins replaces IBM Plex Sans — owner request
+
+- The owner found IBM Plex Sans generic and asked for the font of a reference product they like, which uses
+  Poppins at weights 400, 500 and 600. Poppins is open source (SIL OFL 1.1), self-hosted through
+  `@fontsource/poppins` (only those three weights are loaded); the type scale and weights are unchanged.
+- Poppins has no tabular figures (`tnum` has no effect), so digits differ in width: number columns stay
+  right-aligned so they line up on their right edge. Poppins is also wider than Plex, so some long labels now
+  wrap onto two lines; no screen overflows.

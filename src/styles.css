@@ -1,4 +1,7 @@
-@import "@fontsource-variable/ibm-plex-sans";
+/* Poppins, weights 400/500/600 only (the app never uses bold 700). */
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -54,7 +57,7 @@
 }
 
 @theme inline {
-  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
 
   /*
    * Type scale (owner-approved refinement of the design, docs/DECISIONS.md D-006).
