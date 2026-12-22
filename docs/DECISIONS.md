@@ -279,7 +279,10 @@ ISO `date` values; date pickers and the Excel import are unaffected.
   "Show more" button does the same for keyboard users. The rows already arrive with the institution (the header
   and filter counts need them all), so only drawing is paged: the counts stay exact and nothing is fetched twice.
   If an institution ever has thousands of programs, page on the server instead.
-- Clicking an evidence file name opens the PDF in a viewer (a dialog with the browser's PDF viewer), with
+- An uploaded evidence file is a tile that opens the PDF in a viewer wherever it is clicked (one real button whose
+  click area covers the tile), with a "View" eye label, a hover and focus highlight, and a separate download
+  icon above the click area. The tile has two rows (label and verdict; file name and actions) so long Excel
+  labels still fit in the narrow program-page column. The viewer is a dialog holding the browser's PDF viewer, with
   "Open in new tab" and "Download". The PDF comes straight from storage through a 5-minute signed link marked
   `inline` and typed `application/pdf`; it is served from the store's address, never the app's, so a PDF
   cannot run in the app's origin. The same permission check as downloads applies.

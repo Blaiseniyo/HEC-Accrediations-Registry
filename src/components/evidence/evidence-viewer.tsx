@@ -1,12 +1,13 @@
 import { Download, ExternalLink, FileText } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 import { getEvidenceDownload } from '@/server/evidence'
 
-type File = { id: string; fileName: string }
+export type EvidenceFile = { id: string; fileName: string }
 
 /** Asks for a 5-minute link only when needed, so links on the page never go stale. */
 async function fileLink(fileId: string, mode: 'view' | 'download') {
@@ -17,77 +18,83 @@ async function fileLink(fileId: string, mode: 'view' | 'download') {
 
 const failed = (error: unknown, fallback: string) => toast.error(error instanceof Error ? error.message : fallback)
 
-/**
- * The evidence file name, which opens the PDF in a viewer, and a download button. The PDF is read straight from
- * the store (RustFS) through a signed link; it is served from the store's address, never the app's.
- */
-export function EvidenceFileLinks({ file, label }: { file: File; label: string }) {
-  const [viewUrl, setViewUrl] = useState<string | null>(null)
-  const [open, setOpen] = useState(false)
-  const opener = useRef<HTMLButtonElement>(null)
+type ViewerProps = {
+  file: EvidenceFile
+  label: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** Where focus goes back on close: the viewer has no trigger element to return to by itself. */
+  returnFocus: () => void
+}
 
-  async function view() {
-    setOpen(true)
+/**
+ * Shows a PDF in the browser's own viewer. The PDF is read straight from the store (RustFS) through a signed link
+ * marked `inline`; it is served from the store's address, never the app's.
+ */
+export function EvidenceViewer({ file, label, open, onOpenChange, returnFocus }: ViewerProps) {
+  const [viewUrl, setViewUrl] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    let current = true
     setViewUrl(null)
-    try {
-      setViewUrl(await fileLink(file.id, 'view'))
-    } catch (error) {
-      setOpen(false)
-      failed(error, 'The file could not be opened. Try again.')
+    fileLink(file.id, 'view').then(
+      (url) => current && setViewUrl(url),
+      (error) => {
+        if (!current) return
+        onOpenChange(false)
+        failed(error, 'The file could not be opened. Try again.')
+      },
+    )
+    return () => {
+      current = false
     }
-  }
+  }, [open, file.id, onOpenChange])
 
   return (
-    <>
-      <div className="flex max-w-full items-center gap-1.5">
-        <button
-          ref={opener}
-          type="button"
-          onClick={() => void view()}
-          className="truncate text-left text-primary text-xs hover:underline"
-          aria-label={`View ${file.fileName}`}
-        >
-          {file.fileName}
-        </button>
-        <DownloadButton file={file} />
-      </div>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          // Back to the file name on close: the dialog has no trigger element to return to by itself.
-          onCloseAutoFocus={(event) => {
-            event.preventDefault()
-            opener.current?.focus()
-          }}
-          className="flex h-[min(90vh,960px)] flex-col gap-3 p-4 sm:max-w-[min(92vw,1100px)]"
-        >
-          <div className="flex min-w-0 items-center gap-3 pr-8">
-            <FileText aria-hidden="true" className="size-5 flex-none text-destructive" />
-            <div className="min-w-0 flex-1">
-              <DialogTitle className="truncate text-card-title">{file.fileName}</DialogTitle>
-              <DialogDescription className="text-small">{label}</DialogDescription>
-            </div>
-            {viewUrl && (
-              <Button asChild variant="outline" size="sm">
-                <a href={viewUrl} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink aria-hidden="true" />
-                  Open in new tab
-                </a>
-              </Button>
-            )}
-            <DownloadButton file={file} withText />
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          returnFocus()
+        }}
+        className="flex h-[min(90vh,960px)] flex-col gap-3 p-4 sm:max-w-[min(92vw,1100px)]"
+      >
+        <div className="flex min-w-0 items-center gap-3 pr-8">
+          <FileText aria-hidden="true" className="size-5 flex-none text-destructive" />
+          <div className="min-w-0 flex-1">
+            <DialogTitle className="truncate text-card-title">{file.fileName}</DialogTitle>
+            <DialogDescription className="text-small">{label}</DialogDescription>
           </div>
-          {viewUrl ? (
-            <iframe title={file.fileName} src={viewUrl} className="min-h-0 w-full flex-1 rounded-md border bg-muted" />
-          ) : (
-            <Skeleton className="flex-1 rounded-md" />
+          {viewUrl && (
+            <Button asChild variant="outline" size="sm">
+              <a href={viewUrl} target="_blank" rel="noopener noreferrer">
+                <ExternalLink aria-hidden="true" />
+                Open in new tab
+              </a>
+            </Button>
           )}
-        </DialogContent>
-      </Dialog>
-    </>
+          <DownloadButton file={file} withText />
+        </div>
+        {viewUrl ? (
+          <iframe title={file.fileName} src={viewUrl} className="min-h-0 w-full flex-1 rounded-md border bg-muted" />
+        ) : (
+          <Skeleton className="flex-1 rounded-md" />
+        )}
+      </DialogContent>
+    </Dialog>
   )
 }
 
-function DownloadButton({ file, withText = false }: { file: File; withText?: boolean }) {
+export function DownloadButton({
+  file,
+  withText = false,
+  className,
+}: {
+  file: EvidenceFile
+  withText?: boolean
+  className?: string
+}) {
   const [busy, setBusy] = useState(false)
 
   async function download() {
@@ -101,22 +108,19 @@ function DownloadButton({ file, withText = false }: { file: File; withText?: boo
     }
   }
 
-  if (withText)
-    return (
-      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void download()}>
-        <Download aria-hidden="true" />
-        Download
-      </Button>
-    )
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size={withText ? 'sm' : 'icon'}
       disabled={busy}
       onClick={() => void download()}
-      className="flex-none rounded p-0.5 text-primary hover:bg-primary-soft disabled:opacity-60"
-      aria-label={`Download ${file.fileName}`}
+      className={cn(!withText && 'size-8', className)}
+      aria-label={withText ? undefined : `Download ${file.fileName}`}
+      title={withText ? undefined : 'Download'}
     >
-      <Download aria-hidden="true" className="size-3.5" />
-    </button>
+      <Download aria-hidden="true" />
+      {withText && 'Download'}
+    </Button>
   )
 }
