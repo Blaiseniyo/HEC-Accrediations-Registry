@@ -295,3 +295,6 @@ ISO `date` values; date pickers and the Excel import are unaffected.
 - Poppins has no tabular figures (`tnum` has no effect), so digits differ in width: number columns stay
   right-aligned so they line up on their right edge. Poppins is also wider than Plex, so some long labels now
   wrap onto two lines; no screen overflows.
+- Sonner's stylesheet sets its own system font on notifications; the Toaster passes `var(--font-sans)` inline so
+  they use Poppins too. A scan of every screen (signed in and out, select menus, field errors, dialogs,
+  notifications) found no text in another font.
