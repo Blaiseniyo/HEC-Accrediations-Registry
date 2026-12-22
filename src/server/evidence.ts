@@ -120,9 +120,9 @@ export const confirmEvidenceUpload = createServerFn({ method: 'POST' })
     }
   })
 
-/** A 5-minute download link, for anyone who can view the record the file belongs to. */
+/** A 5-minute link to view or download a file, for anyone who can view the record the file belongs to. */
 export const getEvidenceDownload = createServerFn({ method: 'POST' })
-  .validator(validated(z.object({ fileId: z.uuid() })))
+  .validator(validated(z.object({ fileId: z.uuid(), mode: z.enum(['view', 'download']).default('download') })))
   .handler(async ({ data }): Promise<ActionResult<{ url: string }>> => {
     if (!(await loadCurrentUser())) throw new AccessError('Your session has ended. Sign in again.')
     const [file] = await db
@@ -139,5 +139,5 @@ export const getEvidenceDownload = createServerFn({ method: 'POST' })
     await requirePage(pageFor(file.kind), 'view')
     const ownerId = file.institutionId ?? file.programId
     if (!ownerId || !(await ownerIsLive(db, file.kind, ownerId))) return refuse('This file could not be found.')
-    return { ok: true, url: await presignDownload(file.objectKey, file.fileName) }
+    return { ok: true, url: await presignDownload(file.objectKey, file.fileName, data.mode) }
   })

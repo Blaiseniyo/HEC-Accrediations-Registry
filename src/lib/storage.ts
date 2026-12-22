@@ -80,12 +80,17 @@ export async function presignUpload(key: string, contentType: string, sizeBytes:
   return getSignedUrl(browserClient, command, { expiresIn: PRESIGN_SECONDS })
 }
 
-export async function presignDownload(key: string, fileName: string) {
+/**
+ * A 5-minute link to a stored file. "view" lets the browser show the PDF in place; "download" saves it under
+ * its original name. The type is forced to PDF, whatever the object says, so the browser never guesses.
+ */
+export async function presignDownload(key: string, fileName: string, mode: 'view' | 'download' = 'download') {
   await ensureBucket()
   const command = new GetObjectCommand({
     Bucket: bucket,
     Key: key,
-    ResponseContentDisposition: `attachment; filename="${fileName.replace(/["\\\r\n]/g, '_')}"`,
+    ResponseContentType: 'application/pdf',
+    ResponseContentDisposition: `${mode === 'view' ? 'inline' : 'attachment'}; filename="${fileName.replace(/["\\\r\n]/g, '_')}"`,
   })
   return getSignedUrl(browserClient, command, { expiresIn: PRESIGN_SECONDS })
 }
